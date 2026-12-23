@@ -31,3 +31,22 @@ data, trading account or market subscription is needed.
   paise, with common and instrument-specific variation in basis points
   (one basis point is 0.01%). A configured volatile day triples the size of
   these movements. This is a scenario control, not a price forecast.
+
+## Orders and sessions
+
+Use `BrokerageEventSource.observations()` for normalized inputs. Its
+`records()` iterator additionally exposes a separate order ledger with cash,
+positions, share counts and lifecycle outcomes. A submission's event ID
+identifies that order in the simulation. Modifications change the requested
+size before any fill. Only fills move cash and holdings. Every order closes
+before another is placed. This cash-only model omits fees, short selling,
+slippage, exchange matching and settlement delays. It models regular sessions
+only. Session duration, price variations and the probability of each outcome
+are controlled fixtures. One completed order is guaranteed per scheduled day.
+Customers may also log in without trading.
+
+Lifecycle details stay outside the existing scoring contract. The detector
+sees submissions and cancellations, not actual executed exposure. This
+boundary avoids silently reinterpreting old model inputs. Compare the
+[Kite order updates](https://kite.trade/docs/connect/v3/postbacks/) for an
+example of the additional information a provider can supply.

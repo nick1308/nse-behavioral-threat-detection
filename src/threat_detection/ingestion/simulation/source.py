@@ -1,0 +1,170 @@
+"""Deterministic brokerage activity. Observation, ledger and truth are separate."""
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from random import Random
+from typing import Any, Iterator
+
+from ..base import EventSource
+from ..schema import NormalizedEvent
+from .market import IST, OPEN, MarketDay, market_days, trading_days
+from .orders import Order, OrderUpdate, Portfolio
+from .population import Profile, SimulationConfig, population
+
+
+@dataclass(frozen=True)
+class Record:
+    at: datetime
+    account_id: str
+    session_id: str
+    event: NormalizedEvent | None = None
+    update: OrderUpdate | None = None
+
+
+def opening_cash(profile: Profile) -> int:
+    # A simulated capital allowance. No margin, fees or short positions.
+    return profile.budget_paise * 30
+
+
+class Session:
+    """One simulated session with serial orders, each settled before the next."""
+
+    def __init__(self, profile: Profile, market: MarketDay, book: Portfolio):
+        self.profile = profile
+        self.market = market
+        self.book = book
+        self.key = f"{profile.account_id}-{market.day}"
+        self.rng = Random(f"session/{self.key}")
+        minute = max(0, min(320, profile.preferred_minute + self.rng.randint(-40, 40)))
+        self.at = datetime.combine(market.day, OPEN, IST) + timedelta(minutes=minute)
+        self.records: list[Record] = []
+        self.device = f"{profile.account_id}-device-{int(self.rng.random() < 0.09)}"
+        self.ip = f"192.0.2.{self.rng.randint(1, 254)}" if self.rng.random() < 0.12 else None
+
+    def advance(self, milliseconds: int):
+        self.at += timedelta(milliseconds=milliseconds)
+
+    def emit(self, kind: str, **fields: Any) -> str:
+        event_id = f"{self.key}-{len(self.records)}"
+        event = NormalizedEvent(
+            account_id=self.profile.account_id, session_id=self.key, event_id=event_id,
+            timestamp=self.at.isoformat(), event_type=kind, device_id=self.device,
+            ip_address=self.ip, **fields,
+        )
+        self.records.append(Record(self.at, self.profile.account_id, self.key, event=event))
+        return event_id
+
+    def update(self, order: Order, action: str, units: int = 0):
+        update = order.transition(self.book, action, units)
+        self.records.append(Record(self.at, self.profile.account_id, self.key, update=update))
+        if action == "cancel":
+            delay = (self.at - order.submitted) // timedelta(milliseconds=1)
+            self.emit("CANCEL_ORDER", original_order_id=order.order_id, time_since_order_ms=delay)
+
+    def request(self, endpoint: str, status: int = 200):
+        self.emit("API_REQUEST", client_id=f"app-{self.profile.account_id}",
+                  endpoint=endpoint, method="GET", status_code=status)
+
+    def submit(self, symbol: str, side: str, quantity: int) -> Order:
+        price = self.market.quote(symbol, self.at)
+        event_id = self.emit("ORDER", symbol=symbol, order_type=side, quantity=quantity,
+                             price=price / 100, order_value=price * quantity / 100)
+        return Order(event_id, symbol, side, quantity, price, self.at)
+
+    def normal_order(self, ensure_trade: bool):
+        rng = self.rng
+        book = self.book
+        symbol = rng.choice(self.profile.symbols)
+        price = self.market.quote(symbol, self.at)
+        available = [s for s in self.profile.symbols if book.holdings[s]]
+        side = "buy"
+        if available and (rng.random() < 0.4 or book.cash_paise < price):
+            side = "sell"
+            symbol = rng.choice(available)
+            price = self.market.quote(symbol, self.at)
+        capacity = book.cash_paise // price if side == "buy" else book.holdings[symbol]
+        budget = self.profile.budget_paise * rng.choice((60, 90, 100, 110, 140)) // 100
+        quantity = min(capacity, max(1, budget // price))
+        order = self.submit(symbol, side, quantity)
+        self.advance(rng.randint(10, 150))
+        if not ensure_trade and rng.random() < 0.08:
+            self.update(order, "reject")
+            return
+        self.update(order, "accept")
+        if quantity > 1 and rng.random() < 0.15:
+            self.advance(rng.randint(50, 2000))
+            self.update(order, "modify", quantity - 1)
+        if order.quantity > 1 and rng.random() < 0.25:
+            self.advance(rng.randint(20, 1500))
+            self.update(order, "fill", order.quantity // 2)
+        self.advance(rng.randint(100, 18000))
+        cancel_probability = 0.55 if self.profile.channel == "algo" else 0.25
+        if not ensure_trade and rng.random() < cancel_probability:
+            self.update(order, "cancel")
+        else:
+            self.update(order, "fill", order.quantity - order.filled)
+
+    def generate(self, trading: bool) -> list[Record]:
+        rng = self.rng
+        profile = self.profile
+        if rng.random() < 0.06:
+            self.emit("LOGIN", success=False, auth_method="password")
+            self.advance(rng.randint(5000, 25000))
+        method = "token" if profile.channel != "manual" else rng.choice(("mfa", "mfa", "password"))
+        self.emit("LOGIN", success=True, auth_method=method)
+        for _ in range(rng.randint(1, 4)):
+            self.advance(rng.randint(1000, 45000))
+            self.emit("VIEW_STOCK", symbol=rng.choice(profile.symbols))
+        if profile.channel != "manual" or rng.random() < 0.2:
+            requests = rng.randint(6, 14) if profile.channel == "algo" else rng.randint(1, 5)
+            for _ in range(requests):
+                self.advance(rng.randint(1100, 8500))
+                self.request(rng.choice(("/quotes", "/positions", "/orderbook")),
+                             200 if rng.random() > 0.03 else 503)
+        if trading:
+            maximum = {"occasional": 2, "long_term": 2, "active": 4, "intraday": 8}
+            count = rng.randint(1, maximum[profile.style])
+            if profile.channel == "algo" or self.market.volatile:
+                count += 2
+            for i in range(count):
+                self.advance(rng.randint(2000, 65000))
+                # The schedule specifies days with at least one executed trade.
+                self.normal_order(ensure_trade=(i == 0))
+        self.advance(rng.randint(5000, 60000))
+        self.emit("LOGOUT")
+        return self.records
+
+
+class BrokerageEventSource(EventSource):
+    """Replay from fresh state on every call. Buffer at most one trading day."""
+
+    def __init__(self, config: SimulationConfig = SimulationConfig()):
+        self.config = config
+        self.profiles = tuple(population(config))
+        self.days = trading_days(config.start, config.end)
+
+    def records(self) -> Iterator[Record]:
+        books = {p.account_id: Portfolio(opening_cash(p)) for p in self.profiles}
+        for market in market_days(self.days, self.config.seed, self.config.volatile_days):
+            batch = []
+            for profile in self.profiles:
+                trading = market.day in profile.active_days
+                if not trading:
+                    if profile.cohort == "new" and market.day < min(profile.active_days):
+                        continue
+                    if profile.cohort == "returning" and market.day.month == 12:
+                        continue
+                    if Random(f"browse/{profile.account_id}/{market.day}").random() >= 0.05:
+                        continue
+                session = Session(profile, market, books[profile.account_id])
+                batch.extend(session.generate(trading))
+            yield from sorted(batch, key=lambda record: record.at)
+
+    def observations(self) -> Iterator[NormalizedEvent]:
+        for record in self.records():
+            if record.event is not None:
+                yield record.event
+
+    def events(self) -> Iterator[dict[str, Any]]:
+        for event in self.observations():
+            yield dict(event.model_dump(exclude_none=True), is_attack=False, attack_type=None)

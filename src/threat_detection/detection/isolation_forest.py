@@ -94,10 +94,18 @@ class IsolationForestAnomalyDetector(AnomalyDetector):
         self._decision_cutoff = decisions[rank]
 
     def score(self, features: dict[str, float]) -> dict[str, Any]:
+        return self.score_many((features,))[0]
+
+    def score_many(self, rows: Iterable[dict[str, float]]) -> list[dict[str, Any]]:
+        """Score a batch of already extracted features in input order for offline replay."""
         if not self._is_fitted:
             raise RuntimeError("fit the Isolation Forest on normal history before scoring")
-        vector = [self._vector(features)]
-        decision_value = float(self._model.decision_function(vector)[0])
+        vectors = [self._vector(features) for features in rows]
+        if not vectors:
+            return []
+        return [self._result(float(value)) for value in self._model.decision_function(vectors)]
+
+    def _result(self, decision_value: float) -> dict[str, Any]:
         is_outlier = decision_value < self._decision_cutoff
         # The forest produces a binary outlier decision, not calibrated
         # severity. An outlier reaches the minimum review threshold but does

@@ -63,6 +63,7 @@ def compare(config, candidate, legacy, examples=False):
                 for e, at, case, score in zip(events, times, truth, scores, strict=True))
         report["methods"][name] = summarize(rows)
     report["changes"] = {}
+
     def hits(name):
         return {case.case_id for case, decision in zip(truth, results[name], strict=True)
                 if case and case.incident and decision.score >= 50}
@@ -83,6 +84,25 @@ def compare(config, candidate, legacy, examples=False):
                 row.update(peak=decision.score, review=decision.score >= 50,
                            pattern=decision.pattern, at=event.timestamp, reason=decision.explanation)
     return report
+
+
+def pooled(reports):
+    """Sum disjoint runs. Keep top-ten precision and simulated delay per run."""
+    summary = {}
+    for key in next(iter(reports.values()))["methods"]:
+        metrics = [r["methods"][key] for r in reports.values()]
+        row = {name: sum(m[name] for m in metrics)
+               for name in ("events", "alerts", "false_alerts", "active_days", "reviews",
+                            "false_reviews", "hits", "incidents", "controls_flagged", "controls")}
+        row["review_precision"] = (1 - row["false_reviews"] / row["reviews"]
+                                   if row["reviews"] else None)
+        row["by_type"] = {
+            name: {field: sum(m["by_type"][name][field] for m in metrics)
+                   for field in ("hits", "total")}
+            for name in metrics[0]["by_type"]
+        }
+        summary[key] = row
+    return summary
 
 
 def datasets(suite):
@@ -127,8 +147,16 @@ def main():
         reports[key] = compare(config, candidate, legacy, args.cases)
         if not args.json:
             print_result(key, reports[key])
+    output = {"calibration": candidate.calibration, "runs": reports}
+    if args.suite in ("development", "holdout"):
+        output["pooled"] = pooled(reports)
+        if not args.json:
+            print("\nAll runs | Cases found | Lookalikes flagged | Investigations | False investigations")
+            for method, m in output["pooled"].items():
+                print(f"{method:<15} {m['hits']:>2}/{m['incidents']} {m['controls_flagged']:>12}/{m['controls']}"
+                      f" {m['reviews']:>14} {m['false_reviews']:>14}")
     if args.json:
-        print(json.dumps({"calibration": candidate.calibration, "runs": reports}, allow_nan=False))
+        print(json.dumps(output, allow_nan=False))
 
 
 if __name__ == "__main__":

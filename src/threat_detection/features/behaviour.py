@@ -22,6 +22,7 @@ class Evidence:
     pattern: str
     detail: str
     context: str
+    degraded_service: bool = False
 
 
 @dataclass
@@ -157,7 +158,12 @@ def _requests(state, event, at):
     strength = max(0, ratio - 1)
     # Short intense activity can still merit review on a high-volume client.
     pressure = max(strength, max(0, fast / 4 - 1))
+    degraded = failures >= 3 and failures * 3 >= count
     correlated = pressure * (1 - failures / count)
+    if degraded:
+        # Repeated server errors support a retry explanation. Retain half
+        # the remaining pressure so a sustained burst can still escalate.
+        correlated *= 0.5
     vector = (0, 1, 0, 0, 0, 0, 0, 0, 0, log1p(count), log1p(fast),
               log1p(ratio), failures / count, same / count, 0, 0)
     baseline = f"prior daily peak p75 {reference}" if reference else "limited client history"
@@ -165,7 +171,9 @@ def _requests(state, event, at):
     endpoint = f"{same} requests to the current endpoint" if event.endpoint else "Endpoint unavailable"
     identity = "" if event.client_id else ". Client unknown, grouped by account"
     context = f"{failures} server errors, {endpoint}{identity}"
-    return Evidence("API_REQUEST", vector, strength, correlated, "api_abuse", detail, context)
+    if degraded:
+        context += ". Possible retries during service disruption"
+    return Evidence("API_REQUEST", vector, strength, correlated, "api_abuse", detail, context, degraded)
 
 
 def _fine(timestamp):

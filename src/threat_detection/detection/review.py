@@ -99,7 +99,7 @@ class ReviewExperiment:
                 strengths[model] = value
                 # Rarity reorders existing evidence only. A second observation
                 # of the same anomaly must not create an independent alert.
-                boost = 0.5 * max(0, (rank - 0.95) / 0.05)
+                boost = 0 if item.degraded_service else 0.5 * max(0, (rank - 0.95) / 0.05)
                 strengths["with_" + model] = item.correlated * (1 + boost)
             yield strengths
             index += 1

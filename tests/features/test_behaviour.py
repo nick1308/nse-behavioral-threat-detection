@@ -119,8 +119,19 @@ def test_request_windows_exclude_exact_boundary_and_count_recent_errors():
         errors = history.observe(request(100 + i, client="errors", identifier=f"error-{i}",
                                          status=503 if i % 2 else 200))
     assert normal.personal == errors.personal > 0
-    assert errors.correlated == pytest.approx(normal.correlated / 2)
+    assert errors.correlated == pytest.approx(normal.correlated / 4)
+    assert errors.degraded_service and not normal.degraded_service
     assert "4 server errors" in errors.context
+
+
+def test_server_error_context_does_not_hide_a_sustained_burst_or_count_client_errors():
+    history = BehaviourHistory()
+    for i in range(60):
+        retry = history.observe(request(i / 10, client="retries", identifier=f"retry-{i}",
+                                        status=503 if i % 2 else 200))
+        denied = history.observe(request(i / 10, client="denied", status=403))
+    assert retry.degraded_service and retry.correlated > 2
+    assert not denied.degraded_service and denied.correlated > retry.correlated
 
 
 def cancel(t, original, **fields):

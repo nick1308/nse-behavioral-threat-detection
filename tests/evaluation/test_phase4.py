@@ -80,6 +80,11 @@ def test_reports_use_observations_only_and_preserve_identical_case_counts(monkey
     for method, delta in report["changes"].items():
         difference = report["methods"][method]["hits"] - report["methods"]["correlated"]["hits"]
         assert difference == delta["extra_hits"] - delta["lost_hits"]
+    aggregate = phase4.pooled({"one": report, "two": report})
+    for key, result in aggregate.items():
+        assert result["reviews"] == report["methods"][key]["reviews"] * 2
+        assert result["incidents"] == 12
+        assert result["by_type"]["authorized_algo"]["total"] == 4
 
 
 def test_suites_are_disjoint_and_degraded_replays_use_same_seed():
@@ -89,3 +94,38 @@ def test_suites_are_disjoint_and_degraded_replays_use_same_seed():
     sensitivity = phase4.datasets("sensitivity")
     assert replace(sensitivity["no_device"], omit_devices=False) == sensitivity["demo"]
     assert replace(sensitivity["seconds"], second_precision=False) == sensitivity["demo"]
+
+
+def test_alert_decision_independent_of_truth_and_hidden_clock(monkeypatch):
+    from threat_detection.ingestion.simulation.scenarios import Scenario
+    from threat_detection.ingestion.simulation.source import Record
+    from threat_detection.detection.review import Decision
+
+    events = requests("unseen", 2)
+    at = datetime.fromisoformat(events[0].timestamp)
+    case = Scenario("id", "api_abuse", True)
+
+    class Source:
+        profiles = ["unseen"]
+
+        def records(self):
+            for event in events:
+                yield Record(at, event.account_id, "s", event=event, scenario=case)
+
+    class Candidate:
+        def score(self, inputs):
+            assert inputs == events
+            return {method: [Decision(0, None, ""), Decision(60, "api_abuse", "Rate increased")]
+                    for method in METHODS}
+
+    class Reference:
+        def score(self, inputs):
+            return {}
+
+    monkeypatch.setattr(phase4, "BrokerageEventSource", lambda config: Source())
+    result = phase4.compare(PRESETS["demo"], Candidate(), Reference())
+    assert result["methods"]["correlated"]["mean_delay_seconds"] == 0.5
+    case = Scenario("other", "service_recovery", False)
+    control = phase4.compare(PRESETS["demo"], Candidate(), Reference())
+    assert control["methods"]["correlated"]["controls_flagged"] == 1
+    assert control["methods"]["correlated"]["hits"] == 0

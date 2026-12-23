@@ -8,6 +8,9 @@ Current standing, measured results, limitations, and a finish plan are in
 [PROGRESS.md](PROGRESS.md). This is a tested feasibility prototype, not a
 production deployment; its evaluation uses synthetic planted patterns.
 
+Phase 3 adds an offline [multi-session simulation benchmark](docs/SIMULATION.md).
+The original dashboard replay and historical evaluation remain available.
+
 ## Current implementation
 
 - `ingestion/`: canonical `NormalizedEvent` contract, abstract broker adapter

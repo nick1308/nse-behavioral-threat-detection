@@ -10,6 +10,7 @@ from ..schema import NormalizedEvent
 from .market import IST, OPEN, MarketDay, market_days, trading_days
 from .orders import Order, OrderUpdate, Portfolio
 from .population import Profile, SimulationConfig, population
+from .scenarios import Scenario, schedule
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class Record:
     session_id: str
     event: NormalizedEvent | None = None
     update: OrderUpdate | None = None
+    scenario: Scenario | None = None
 
 
 def opening_cash(profile: Profile) -> int:
@@ -29,10 +31,13 @@ def opening_cash(profile: Profile) -> int:
 class Session:
     """One simulated session with serial orders, each settled before the next."""
 
-    def __init__(self, profile: Profile, market: MarketDay, book: Portfolio):
+    def __init__(self, profile: Profile, market: MarketDay, book: Portfolio,
+                 config: SimulationConfig):
         self.profile = profile
         self.market = market
         self.book = book
+        self.config = config
+        self.scenario: Scenario | None = None
         self.key = f"{profile.account_id}-{market.day}"
         self.rng = Random(f"session/{self.key}")
         minute = max(0, min(320, profile.preferred_minute + self.rng.randint(-40, 40)))
@@ -46,19 +51,25 @@ class Session:
 
     def emit(self, kind: str, **fields: Any) -> str:
         event_id = f"{self.key}-{len(self.records)}"
+        precision = "seconds" if self.config.second_precision else "milliseconds"
         event = NormalizedEvent(
             account_id=self.profile.account_id, session_id=self.key, event_id=event_id,
-            timestamp=self.at.isoformat(), event_type=kind, device_id=self.device,
+            timestamp=self.at.isoformat(timespec=precision), event_type=kind,
+            device_id=None if self.config.omit_devices else self.device,
             ip_address=self.ip, **fields,
         )
-        self.records.append(Record(self.at, self.profile.account_id, self.key, event=event))
+        self.records.append(Record(self.at, self.profile.account_id, self.key,
+                                   event=event, scenario=self.scenario))
         return event_id
 
     def update(self, order: Order, action: str, units: int = 0):
         update = order.transition(self.book, action, units)
         self.records.append(Record(self.at, self.profile.account_id, self.key, update=update))
         if action == "cancel":
-            delay = (self.at - order.submitted) // timedelta(milliseconds=1)
+            start, end = order.submitted, self.at
+            if self.config.second_precision:
+                start, end = start.replace(microsecond=0), end.replace(microsecond=0)
+            delay = (end - start) // timedelta(milliseconds=1)
             self.emit("CANCEL_ORDER", original_order_id=order.order_id, time_since_order_ms=delay)
 
     def request(self, endpoint: str, status: int = 200):
@@ -104,14 +115,64 @@ class Session:
         else:
             self.update(order, "fill", order.quantity - order.filled)
 
-    def generate(self, trading: bool) -> list[Record]:
+    def unusual_purchase(self):
+        """Use existing funds and the same price path as the reference population."""
+        symbol = self.rng.choice(self.profile.symbols)
+        price = self.market.quote(symbol, self.at)
+        target = self.profile.budget_paise * self.rng.randint(3, 6)
+        amount = min(target, self.book.cash_paise)
+        if amount < price:
+            self.normal_order(ensure_trade=True)
+            return
+        order = self.submit(symbol, "buy", amount // price)
+        self.advance(120)
+        self.update(order, "accept")
+        self.advance(750)
+        self.update(order, "fill", order.quantity)
+
+    def activity_fixture(self, scenario: Scenario):
+        """Generate in-memory brokerage records only. No external API calls."""
+        self.scenario = scenario
+        if scenario.name in ("api_abuse", "service_recovery"):
+            for _ in range(self.rng.randint(15, 35)):
+                self.advance(self.rng.randint(300, 1300))
+                error = scenario.name == "service_recovery" and self.rng.random() < 0.65
+                self.request(self.rng.choice(("/quotes", "/positions")), 503 if error else 200)
+        else:
+            delay = self.rng.randint(300, 1600)
+            for _ in range(self.rng.randint(4, 9)):
+                self.advance(self.rng.randint(1200, 4700))
+                symbol = self.rng.choice(self.profile.symbols)
+                side = "buy" if self.book.cash_paise >= self.market.quote(symbol, self.at) else "sell"
+                if side == "sell":
+                    symbol = next(s for s in self.profile.symbols if self.book.holdings[s])
+                order = self.submit(symbol, side, 1)
+                self.advance(50)
+                self.update(order, "accept")
+                self.advance(delay + self.rng.randint(-10, 10))
+                self.update(order, "cancel")
+        self.scenario = None
+
+    def generate(self, trading: bool, scenario: Scenario | None = None) -> list[Record]:
         rng = self.rng
         profile = self.profile
+        purchase = scenario is not None and scenario.name in ("account_takeover", "replacement_device")
+        if purchase:
+            minute = (profile.preferred_minute + 180) % 320
+            self.at = datetime.combine(self.market.day, OPEN, IST) + timedelta(minutes=minute)
         if rng.random() < 0.06:
             self.emit("LOGIN", success=False, auth_method="password")
             self.advance(rng.randint(5000, 25000))
         method = "token" if profile.channel != "manual" else rng.choice(("mfa", "mfa", "password"))
+        if purchase:
+            self.scenario = scenario
+            self.device = f"{profile.account_id}-device-{rng.randrange(2, 999)}"
+            method = "mfa" if scenario.name == "replacement_device" else rng.choice(("mfa", "password"))
         self.emit("LOGIN", success=True, auth_method=method)
+        if purchase:
+            self.advance(rng.randint(30000, 220000))
+            self.unusual_purchase()
+            self.scenario = None
         for _ in range(rng.randint(1, 4)):
             self.advance(rng.randint(1000, 45000))
             self.emit("VIEW_STOCK", symbol=rng.choice(profile.symbols))
@@ -121,7 +182,9 @@ class Session:
                 self.advance(rng.randint(1100, 8500))
                 self.request(rng.choice(("/quotes", "/positions", "/orderbook")),
                              200 if rng.random() > 0.03 else 503)
-        if trading:
+        if scenario and not purchase:
+            self.activity_fixture(scenario)
+        if trading and not purchase:
             maximum = {"occasional": 2, "long_term": 2, "active": 4, "intraday": 8}
             count = rng.randint(1, maximum[profile.style])
             if profile.channel == "algo" or self.market.volatile:
@@ -142,6 +205,7 @@ class BrokerageEventSource(EventSource):
         self.config = config
         self.profiles = tuple(population(config))
         self.days = trading_days(config.start, config.end)
+        self.plan = schedule(config, self.profiles)
 
     def records(self) -> Iterator[Record]:
         books = {p.account_id: Portfolio(opening_cash(p)) for p in self.profiles}
@@ -156,8 +220,8 @@ class BrokerageEventSource(EventSource):
                         continue
                     if Random(f"browse/{profile.account_id}/{market.day}").random() >= 0.05:
                         continue
-                session = Session(profile, market, books[profile.account_id])
-                batch.extend(session.generate(trading))
+                session = Session(profile, market, books[profile.account_id], self.config)
+                batch.extend(session.generate(trading, self.plan.get((profile.account_id, market.day))))
             yield from sorted(batch, key=lambda record: record.at)
 
     def observations(self) -> Iterator[NormalizedEvent]:
@@ -166,5 +230,11 @@ class BrokerageEventSource(EventSource):
                 yield record.event
 
     def events(self) -> Iterator[dict[str, Any]]:
-        for event in self.observations():
-            yield dict(event.model_dump(exclude_none=True), is_attack=False, attack_type=None)
+        """Legacy evaluation adapter. Never put case IDs in a detector input."""
+        for record in self.records():
+            if record.event is None:
+                continue
+            case = record.scenario
+            label = case.name if case and case.incident else None
+            yield dict(record.event.model_dump(exclude_none=True),
+                       is_attack=bool(label), attack_type=label)

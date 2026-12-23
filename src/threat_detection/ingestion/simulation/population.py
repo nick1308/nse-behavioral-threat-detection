@@ -21,10 +21,16 @@ class SimulationConfig:
     # Extra accounts for limited-history testing, outside the monthly reference.
     newcomers: int = 0
     returning: int = 0
+    incidents: int = 0
+    controls: int = 0
+    second_precision: bool = False
+    omit_devices: bool = False
 
     def __post_init__(self):
         if self.accounts < 1 or self.newcomers < 0 or self.returning < 0:
             raise ValueError("Provide at least one reference account and nonnegative extras")
+        if min(self.incidents, self.controls) < 0 or self.incidents + self.controls > self.accounts:
+            raise ValueError("Cases must fit within the reference population")
         days = trading_days(self.start, self.end)
         if not days or not self.volatile_days.issubset(days):
             raise ValueError("Select valid trading days")

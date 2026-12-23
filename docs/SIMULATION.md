@@ -50,3 +50,29 @@ sees submissions and cancellations, not actual executed exposure. This
 boundary avoids silently reinterpreting old model inputs. Compare the
 [Kite order updates](https://kite.trade/docs/connect/v3/postbacks/) for an
 example of the additional information a provider can supply.
+
+## Labels and controls
+
+Set `incidents` and `controls` separately. Both default to zero. Counts cycle
+through the three rows below. Each case occupies a different reference account
+on an active day in its last month. Random assignment uses a separate stream.
+Impossible permission or population combinations raise an error.
+
+| Planted incident | Legitimate lookalike | Labelled observations |
+|---|---|---|
+| account_takeover | replacement_device | Login and subsequent unusual order |
+| api_abuse | service_recovery | Cluster of simulated requests |
+| automated_trading | authorized_algo | Repeated order and cancellation pairs |
+
+Only case observations are labelled. Controls are normal. The evaluation
+adapter `events()` adds the two legacy labels. Use `observations()` for the
+scoring API and `records()` for separate case and ledger inspection. Case IDs,
+permissions and the account profile are evaluator information. At present
+an analyst cannot infer authorisation from the normalized order alone.
+Lookalikes intentionally overlap. Some pairs can be indistinguishable to a
+detector. They test uncertainty, not verified criminal intent.
+
+The precision option truncates observable timestamps and recomputes delays
+at the same resolution. Keep original generation order for timestamp ties.
+Device omission drops the device field. Internal simulation time is always
+precise. None of these fixtures sends orders or contacts a broker.

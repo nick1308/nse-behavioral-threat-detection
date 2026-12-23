@@ -1,5 +1,9 @@
 # Synthetic evaluation baseline
 
+These results use the original `SyntheticEventSource`. The new
+[Phase 3 checks](SIMULATION.md) measure dataset consistency and variation
+in training inputs. Keep the two sets of measurements separate.
+
 This report records fixed-input measurements for the current risk signals
 (z-score, Isolation Forest, and their combined score). These are implementation measurements on this
 synthetic generator, not literature results or claims that the project targets

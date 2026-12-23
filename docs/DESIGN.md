@@ -1,6 +1,12 @@
 # System Design
 
-Real-Time Behavioral Threat Detection for Trading Systems — IDP (status 2026-10-18)
+Real-Time Behavioral Threat Detection for Trading Systems — IDP
+
+The [Phase 3 simulator](SIMULATION.md) implements the existing EventSource
+contract alongside the original generator. It streams normalized observations
+and keeps execution records and case labels separate. Its offline audit
+does not change the API model, dashboard replay or database. The diagram
+below describes the original scoring path.
 
 Rationale for every component choice below is in `DECISIONS.md`; this document is the
 architecture and data-flow view, cross-referenced back to those decisions.

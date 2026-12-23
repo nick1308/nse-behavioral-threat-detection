@@ -1,27 +1,20 @@
 # Project status and finish plan
 
-Status checked: 2026-10-28. This is the living product-status page. Files in
+Status checked on 2026-12-23. This is the living product-status page. Files in
 `Claude outputs/` are historical Review II snapshots, not current product evidence.
 
 ## Progress at a glance
 
-Planning estimate for delivery of the intended software product (not an official
-IDP mark or measured quality score): **about 60%**. The backend and a first
-working dashboard flow now exist; broker integration, durable operation, and
-stronger validation remain.
+**Phase 3 · offline data and simulation** `██████` 6 of 6 dataset presets audited.
+The earlier 60% product estimate was subjective. This count measures dataset
+checks only. [Commands and evidence](docs/SIMULATION.md) are reproducible.
 
-| Workstream | Progress | Current state |
-|---|---:|---|
-| Detection backend | `████████░░` 80% | Scoring pipeline and tests exist; Isolation Forest contribution and model lifecycle need more validation |
-| Analyst UI | `████████░░` 80% | Dashboard supports seeded replay and one normalized event submission, with risk reasons, filters, and history; visual/user review remains |
-| End-to-end product workflow | `███████░░░` 70% | UI submits normalized events; optional configured flat-field `/score/source` maps and scores source records; per-account feature state and provider-specific feed remain unimplemented |
-| Reliability and validation | `██████░░░░` 60% | 100 tests pass; SQLite restart history, isolated demo replay, configured and bearer-protected source mapping, curated attack variations, and one constructed benign MFA case are checked; independent attack data and deployment checks remain |
-| Report/demo readiness | `███░░░░░░░` 30% | Status docs refreshed; guided live walkthrough and final report materials remain |
-
-The overall estimate is a rough product-readiness estimate weighted toward
-working end-to-end functionality. The local synthetic demo now has an analyst
-view. It is not connected to a broker, and synthetic planted-signature results
-are not general validation.
+| Workstream | Verified | Still open |
+|---|---|---|
+| Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
+| Detection | Existing rolling features, z-score, Forest and combined score | Measure incident recall and false alerts on the new stream before selecting changes |
+| Analyst dashboard | Original replay, normalized submission, explanations and history | New stream integration and usability checks |
+| Operation | SQLite summaries and optional protected flat-field mapping | Durable feature state, real provider integration and deployment checks |
 
 ## What exists now
 
@@ -33,11 +26,12 @@ are not general validation.
   displayed risk comes from stronger z-score evidence.
 - FastAPI `/health` and `/score`; `/score` rejects evaluation labels and returns
   an explainable risk score, layer scores, and a z-score pattern guess.
-- A synthetic replay/evaluation harness and automated tests. Latest test run:
-  100 passed with one Starlette deprecation warning. Fixed-seed measurements and
-  caveats are in `docs/EVALUATION_BASELINE.md`.
-- Docker packaging files exist. Docker CLI is present, but the Docker engine is
-  unavailable in this environment, so an image build remains unverified.
+- The local suite passed 127 tests with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51281575393)
+  passed pytest and the simulator demo on Python 3.11 and 3.13.
+  Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
+  original generator. No model has been promoted from the new datasets.
+- Docker packaging files exist. An image build remains unverified in this review.
 - A local analyst dashboard is served by FastAPI. It replays a fixed-seed,
   fixed-start-time synthetic stream, shows recent event risk, explanations,
   detector component scores, suspected pattern guesses, and risk filters. It
@@ -52,8 +46,9 @@ are not general validation.
   capped at 500. Raw payloads and ground-truth labels are not stored. Rolling
   feature state and the demo model are still process-local; the local database
   has no authentication or encryption and is not production data storage.
-- Live local smoke check: health, dashboard, CSS, and JavaScript returned 200;
-  two seed-42 runs each scored 283 synthetic events, produced 87 alerts, and
+- Earlier local smoke check of the original demo recorded HTTP 200 for
+  health, dashboard, CSS, and JavaScript.
+  Two seed-42 runs each scored 283 synthetic events, produced 87 alerts, and
   returned identical event histories with no ground-truth fields exposed.
   Twelve Forest-only outliers were scored at exactly 50 (review), with none
   promoted to high risk by that binary signal alone. These counts describe the
@@ -73,7 +68,7 @@ are not general validation.
   events; this is a single designed case, not a population false-positive
   estimate.
 
-## Product finish plan
+## Remaining product work by area
 
 1. **Complete the broker event boundary.** The canonical normalized event model,
    adapter contract, and reusable flat-field mapping adapter exist. An optional
@@ -137,7 +132,7 @@ without Swagger or a terminal.
 ## Abstract contracts versus concrete implementations
 
 `ingestion/base.py`, `features/base.py`, and `detection/base.py` define
-abstract extension points including `BrokerEventAdapter`. Concrete implementations are `ConfiguredFieldMapAdapter`, `SyntheticEventSource`,
+abstract extension points including `BrokerEventAdapter`. Concrete implementations are `ConfiguredFieldMapAdapter`, `SyntheticEventSource`, `BrokerageEventSource`,
 `RollingStatsFeatureExtractor`, `ZScoreAnomalyDetector`,
 `IsolationForestAnomalyDetector`, and `ZScoreIsolationForestEnsemble`. The
 analyst dashboard, synthetic event replay, bounded local SQLite score history,

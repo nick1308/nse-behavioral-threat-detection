@@ -10,6 +10,17 @@ production deployment; its evaluation uses synthetic planted patterns.
 
 Phase 3 adds an offline [multi-session simulation benchmark](docs/SIMULATION.md).
 The original dashboard replay and historical evaluation remain available.
+With the project virtual environment installed, run these from the repository root.
+
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe -m threat_detection.ingestion.simulation --preset demo
+.\.venv\Scripts\python.exe -m threat_detection.evaluation.input_coverage
+```
+
+The first command checks the order ledger and case assignments. The second
+compares the amount of variation in the old and new training inputs. Neither
+changes the model used by the API.
 
 ## Current implementation
 

@@ -6,10 +6,24 @@ from itertools import pairwise
 import pytest
 
 from threat_detection.ingestion.schema import NormalizedEvent
-from threat_detection.ingestion.simulation.market import IST
+from threat_detection.ingestion.simulation.market import IST, market_days
 from threat_detection.ingestion.simulation.orders import Order, Portfolio
 from threat_detection.ingestion.simulation.population import SimulationConfig
-from threat_detection.ingestion.simulation.source import BrokerageEventSource, opening_cash
+from threat_detection.ingestion.simulation.source import BrokerageEventSource, Session, opening_cash
+
+
+def test_fully_invested_order_uses_existing_position():
+    source = BrokerageEventSource(SimulationConfig(accounts=1))
+    market = next(market_days(source.days, 42, frozenset()))
+    profile = source.profiles[0]
+    book = Portfolio(0)
+    book.holdings[profile.symbols[0]] = 3
+    session = Session(profile, market, book, source.config)
+    session.unusual_order()
+    assert session.records[0].event.order_type == "sell"
+    assert session.records[-1].update.status == "completed"
+    assert book.cash_paise > 0
+    assert book.holdings[profile.symbols[0]] >= 0
 
 
 def test_invalid_order_updates_leave_balances_unchanged():

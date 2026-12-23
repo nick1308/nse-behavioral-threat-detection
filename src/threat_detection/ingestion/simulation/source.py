@@ -43,6 +43,7 @@ class Session:
         minute = max(0, min(320, profile.preferred_minute + self.rng.randint(-40, 40)))
         self.at = datetime.combine(market.day, OPEN, IST) + timedelta(minutes=minute)
         self.records: list[Record] = []
+        self.sequence = 0
         self.device = f"{profile.account_id}-device-{int(self.rng.random() < 0.09)}"
         self.ip = f"192.0.2.{self.rng.randint(1, 254)}" if self.rng.random() < 0.12 else None
 
@@ -50,7 +51,8 @@ class Session:
         self.at += timedelta(milliseconds=milliseconds)
 
     def emit(self, kind: str, **fields: Any) -> str:
-        event_id = f"{self.key}-{len(self.records)}"
+        self.sequence += 1
+        event_id = f"{self.key}-{self.sequence}"
         precision = "seconds" if self.config.second_precision else "milliseconds"
         event = NormalizedEvent(
             account_id=self.profile.account_id, session_id=self.key, event_id=event_id,
@@ -115,16 +117,21 @@ class Session:
         else:
             self.update(order, "fill", order.quantity - order.filled)
 
-    def unusual_purchase(self):
+    def unusual_order(self):
         """Use existing funds and the same price path as the reference population."""
         symbol = self.rng.choice(self.profile.symbols)
         price = self.market.quote(symbol, self.at)
         target = self.profile.budget_paise * self.rng.randint(3, 6)
         amount = min(target, self.book.cash_paise)
-        if amount < price:
-            self.normal_order(ensure_trade=True)
-            return
-        order = self.submit(symbol, "buy", amount // price)
+        if amount >= price:
+            order = self.submit(symbol, "buy", amount // price)
+        else:
+            # A fully invested account can only sell its existing position.
+            symbol = max(self.profile.symbols, key=lambda s: self.book.holdings[s]
+                         * self.market.quote(s, self.at))
+            price = self.market.quote(symbol, self.at)
+            quantity = min(self.book.holdings[symbol], max(1, target // price))
+            order = self.submit(symbol, "sell", quantity)
         self.advance(120)
         self.update(order, "accept")
         self.advance(750)
@@ -171,7 +178,7 @@ class Session:
         self.emit("LOGIN", success=True, auth_method=method)
         if purchase:
             self.advance(rng.randint(30000, 220000))
-            self.unusual_purchase()
+            self.unusual_order()
             self.scenario = None
         for _ in range(rng.randint(1, 4)):
             self.advance(rng.randint(1000, 45000))

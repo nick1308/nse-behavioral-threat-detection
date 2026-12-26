@@ -2,6 +2,26 @@
 
 Real-Time Behavioral Threat Detection for Trading Systems — IDP
 
+## Phase 5 investigation path
+
+The [risk backend](PHASE5.md) adds a versioned path alongside the original
+dashboard. Both accept the same normalized event format.
+
+```text
+POST /v2/score or /v2/score/source
+    -> validate normalized event and check ordering and retries
+    -> restore account and same-instrument peer history from SQLite
+    -> derive evidence from earlier observations and the current event
+    -> obtain the Phase 4 Forest-assisted priority
+    -> apply evidence checks and optional operator confirmation
+    -> commit score, history, peers and case in one transaction
+    -> expose ranked accounts, event timelines and case decisions
+```
+
+The demo uses a separate replaceable in-memory database. The model is
+shared within a process. Model fitting and calibration use separate clean
+presets before scoring. Labels stay in the offline evaluator.
+
 The [Phase 3 simulator](SIMULATION.md) implements the existing EventSource
 contract alongside the original generator. It streams normalized observations
 and keeps execution records and case labels separate. Its offline audit
@@ -89,16 +109,15 @@ others — e.g. swapping the synthetic generator for a real feed later only touc
 - The `EventSource`, `FeatureExtractor`, and `AnomalyDetector` base classes are abstract contracts, not runnable implementations.
 - Concrete implementations exist for the synthetic source, rolling statistics extractor, z-score detector, Isolation Forest detector, and max-score ensemble.
 - Autoencoder comparison method (`DECISIONS.md` §5)
-- Bounded local SQLite history of compact score summaries (implemented); production-secured
-  storage, cross-process coordination, and persistence of rolling feature/model state remain
-  future work
+- SQLite history of compact score summaries and v2 submitted account checkpoints.
+  Production storage and model lifecycle remain open.
 - Local browser dashboard for synthetic replay and normalized-event scoring, with explanations
   and recent history (implemented for local demo)
 - Push-based WebSocket/SSE updates (optional; polling is sufficient for the first working UI)
 - Graph-based fraud-ring detection, adversarial evasion testing (`DECISIONS.md` §9)
 
 The backend and dashboard demonstrate feasibility, not broker deployment. There is no live
-broker data source or production deployment; only the compact score history persists locally.
+broker data source or production deployment. The v2 database also contains sensitive account state.
 The broker must provide an authorized adapter that maps its telemetry to the normalized event
 contract. The local SQLite database has no authentication or encryption and must not be
 exposed as production broker storage. The source endpoint's configured bearer key is a

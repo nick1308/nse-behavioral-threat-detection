@@ -25,16 +25,19 @@ completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
 
-- **Two-layer detection**: a rolling per-account statistical baseline (z-score, built)
+- **Phase 5 account monitoring** combines behavioural evidence with a bounded
+  Isolation Forest increase. Read [the walkthrough](docs/PHASE5.md) for
+  workload, the remaining miss, legitimate lookalikes and operational limits.
+  Phase 6 connects the analyst frontend to the new backend.
+- **Original dashboard detection** uses a rolling per-account statistical baseline (z-score, built)
   as an interpretable floor, plus an Isolation Forest comparison fit on normal-only
   synthetic histories. `/score` combines layers by maximum score and includes both
   layer scores. The Forest produces a binary anomaly signal mapped only to the 50-point
   review floor, not to high severity; the z-score layer supplies stronger risk scores
   and the attack-type guess.
-- **Synthetic, ground-truth-labeled data**, not scraped real market data — legally
-  necessary (no NSE ToS violation) and methodologically necessary (no labeled fraud
-  ground truth exists in real data; this is standard practice, e.g. the CERT
-  insider-threat dataset is also fully synthetic for the same reason).
+- **Synthetic data** allows known incidents and legitimate lookalikes to be
+  replayed without customer records. Public price data alone would lack the
+  account, login, session and authorisation context used here.
 - **Modular monolith**, not microservices — no premature infrastructure; each layer
   (ingestion/features/detection/api) is a separate Python package behind an abstract
   interface so it can be swapped or extracted later without a rewrite.
@@ -65,8 +68,9 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | FastAPI `/health`, `/score`, SQLite event history, synthetic replay, dashboard JSON event submission | Implemented for local demo; no provider-specific broker integration | `src/threat_detection/api/main.py`, `src/threat_detection/api/event_store.py`, `src/threat_detection/api/static/` |
 | Synthetic evaluation harness | Implemented; scenario and event metrics recorded | `src/threat_detection/evaluation/`, `docs/EVALUATION_BASELINE.md` |
 | Isolation Forest and score combiner | Implemented in evaluation and `/score`; fixed-seed normal-only fit and calibration streams | `src/threat_detection/detection/`, `src/threat_detection/api/main.py` |
-| Phase 4 detection experiments | Offline Forest-assisted candidate selected for backend validation. The API retains its original policy. | [Results and limitations](docs/PHASE4.md) |
-| **Test suite** | **162 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-23 |
+| Phase 4 detection experiments | Forest-assisted candidate selected for backend validation | [Results and limitations](docs/PHASE4.md) |
+| Phase 5 risk backend | Ranked accounts, cases and persistent features. 49/50 new simulated incidents found, 44 false investigations, 35/50 controls flagged | [Evidence and reproduction](docs/PHASE5.md) |
+| **Test suite** | **187 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-26 |
 
 Run it yourself: `uvicorn threat_detection.api.main:app --app-dir src --reload`, then
 POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/score`, use the
@@ -79,22 +83,22 @@ boundary and limitations.
 
 ## Current gaps and next work
 
-1. **Broader evaluation.** The fixed-seed combined run detects 4/4 synthetic scenarios,
+1. **Broader evaluation.** The original fixed-seed combined run detects 4/4 synthetic scenarios,
    with 90.7% event recall and 2.2% FPR. Across five generator seeds, mean FPR is 2.5%
    and event recall is 90.7%. Curated lower-amplitude/timing variations detect one scenario
    per attack type, with 58.3% event recall for automated trading. These checks reuse
    hand-designed signals and are not independent evidence; broader claims require
    independent attack patterns and broker-like data.
-2. **API end-to-end evaluation.** Current reported latency measures feature extraction plus
-   detector scoring, not request validation, transport, or process startup/model fitting.
-3. **Model lifecycle.** The API fits a demo model from fixed normal-only synthetic histories
-   at module import; persistence, retraining, and loading a real account population remain open.
-4. **Analyst dashboard workflow.** The local UI replays synthetic events and accepts a
-   normalized event for scoring; review it in a browser and improve the detail and
-   accessibility based on use.
-5. **Persistence and broker adapter.** Bounded SQLite event-summary history exists,
-   but rolling feature state is not restored after restart, and storage has no
-   production access controls. The normalized contract and configurable field mapper
+2. **End-to-end timing.** The v2 warm HTTP check measured 48.17 ms p95 for
+   100 sequential requests on one account. Browser timing and real load remain open.
+3. **Model lifecycle.** The original model fits at module import. The v2
+   model fits on first use or `POST /v2/model/prepare` per process. Model
+   persistence, retraining and a real account population remain open.
+4. **Analyst workflow.** Connect the browser to the v2 case list, account
+   timeline, score explanation and investigation actions. Verify accessibility.
+5. **Persistence and broker adapter.** File-backed v2 submissions restore
+   feature state and case history after restart. The legacy extractor resets.
+   Storage lacks production access controls. The contract and configurable field mapper
    exist, and the generic flat-field adapter can be enabled for `/score/source`;
    no broker-specific mapping is implemented. Choose a broker schema and
    build/test the authorized provider mapping.
@@ -104,6 +108,7 @@ boundary and limitations.
 ```
 docs/REQUIREMENTS.md       -- functional/non-functional requirements, cited
 docs/DESIGN.md              -- architecture diagram, data flow, scoping
+docs/PHASE5.md              -- backend walkthrough, decisions, evidence and limits
 DECISIONS.md                 -- why every technical choice was made, with citations
 EVENT_SCHEMA.md               -- the event contract every layer is built against
 src/threat_detection/
@@ -113,9 +118,14 @@ src/threat_detection/
   ingestion/schema.py       -- canonical broker-neutral event contract
   ingestion/base.py         -- source and broker-adapter extension points
   features/rolling_stats.py -- turns events into behavioral feature vectors
+  features/behaviour.py     -- ordered account, client and peer context
+  features/checkpoint.py    -- versioned account state
+  detection/risk.py         -- v2 priorities and operator confirmations
   detection/zscore.py       -- scores features, explains the score
   evaluation/                -- ground-truth-safe replay and baseline report
   api/main.py                -- /health and /score wire the pipeline
+  api/risk_routes.py         -- /v2 account and case routes
+  api/risk_store.py          -- SQLite transactions for scores, state and cases
 tests/                        -- focused tests per layer and evaluation scenario
 ```
 

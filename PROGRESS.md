@@ -5,19 +5,36 @@ Status checked on 2026-12-26. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 4 · detection experiments completed** `████░░░░░░░░` 4 of 12 roadmap phases.
-The [reserved runs](docs/PHASE4.md) found 49 of 50 incidents with 219 false
-investigations. The candidate exceeded the workload budget and caught 7 of
-10 stress cases. Phase 5 covers the backend and risk engine.
+**Phase 5 · backend and risk engine complete** `█████░░░░░░░` 5 of 12 roadmap phases.
+**Next · Phase 6 analyst frontend.** Connect the ranked accounts, evidence,
+timeline and case decisions to the browser and verify the workflow end to end.
+
+The [Phase 5 report and walkthrough](docs/PHASE5.md) compare the
+[Phase 4 model](docs/PHASE4.md) with the new policy on the same inputs.
+Across five new simulated populations, both found 49 of 50 incidents.
+False investigations fell from 228 to 44. Both flagged 35 of 50 legitimate
+lookalikes. [Run-level measurements](docs/phase5-results.csv) include
+older regression tests and the combined stress case separately.
 
 | Workstream | Verified | Still open |
 |---|---|---|
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
-| Detection | Offline comparison on five reserved populations | Validate the Forest-assisted candidate in the backend and address false reviews |
-| Analyst dashboard | Original replay, normalized submission, explanations and history | New stream integration and usability checks |
-| Operation | SQLite summaries and optional protected flat-field mapping | Durable feature state, real provider integration and deployment checks |
+| Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
+| Analyst dashboard | Original replay, normalized submission, explanations and history | Connect the new case workflow and test usability |
+| Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Late data buffering, provider integration, access controls and deployment checks |
 
-## What exists now
+## Current backend
+
+- `/v2` exposes account priority, score explanations, event timelines and
+  cases with revision-checked status changes and notes. File-backed submitted
+  history survives restart. Rerunning the demo replaces only its temporary data.
+- The local suite passed **187 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51918628381)
+  passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
+- A warm single-account HTTP run measured 48.17 ms p95. The browser
+  display target and sustained multi-account throughput remain unverified.
+
+## Original dashboard and unversioned routes
 
 - A Python backend with abstract `EventSource`, `FeatureExtractor`, and
   `AnomalyDetector` contracts and concrete synthetic source, rolling feature
@@ -27,11 +44,8 @@ investigations. The candidate exceeded the workload budget and caught 7 of
   displayed risk comes from stronger z-score evidence.
 - FastAPI `/health` and `/score`; `/score` rejects evaluation labels and returns
   an explainable risk score, layer scores, and a z-score pattern guess.
-- The local suite passed 162 tests with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51326271640)
-  passed pytest and the simulator demo on Python 3.11 and 3.13.
-  Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
-  original generator. No model has been promoted from the new datasets.
+- Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
+  original generator.
 - Docker packaging files exist. An image build remains unverified in this review.
 - A local analyst dashboard is served by FastAPI. It replays a fixed-seed,
   fixed-start-time synthetic stream, shows recent event risk, explanations,
@@ -79,15 +93,15 @@ investigations. The candidate exceeded the workload budget and caught 7 of
    authorized event schema. The demo uses `SyntheticEventSource`; no live
    integration is claimed.
 2. **Refine the risk assessment.** Keep explanations tied to observable signals,
-   validate threshold behavior and known limitations, and improve the weak
-   standalone Forest contribution before treating it as production-ready.
+   validate threshold behavior, evaluate authorised lookalikes and obtain
+   independent data before making production claims.
 3. **Review the analyst experience.** Exercise the dashboard with normal and
    attack examples, tune usability/accessibility, and verify alert detail and
    filter behavior in a browser.
 4. **Make the workflow reliable.** Specify startup, model initialization,
    rolling-feature reset/restart behavior, validation, loading/error/empty
-   states, and test the complete UI-to-score path. Score-summary history now
-   persists locally; baseline state still resets on restart.
+   states, and test the complete UI-to-score path. The v2 model needs
+   preparation on startup. The earlier dashboard extractor resets on restart.
 5. **Validate product behavior.** Verify representative normal and attack
    scenarios, review false alarms, and add independent attack variations.
    Curated lower-magnitude/timing variants now have a separate check, but still
@@ -114,6 +128,9 @@ without Swagger or a terminal.
 
 ## Detection design alternatives
 
+Phase 5 uses correlated evidence with a bounded Forest contribution.
+The original max-score ensemble remains available as a reference.
+
 - **Explainable scenario signals as primary risk logic:** use new-device/login
   context, unusual orders, request bursts, and repeated order-cancel timing;
   use rolling statistics to establish the user's baseline. This maps directly
@@ -137,7 +154,8 @@ abstract extension points including `BrokerEventAdapter`. Concrete implementatio
 `RollingStatsFeatureExtractor`, `ZScoreAnomalyDetector`,
 `IsolationForestAnomalyDetector`, and `ZScoreIsolationForestEnsemble`. The
 analyst dashboard, synthetic event replay, bounded local SQLite score history,
-and optional flat-field `/score/source` mapping are implemented. A
-provider-specific broker adapter, live exchange/broker feed, durable
-rolling-feature/model state, secured production storage, Kafka, WebSocket feed,
-and graph detector are not implemented.
+and optional flat-field `/score/source` mapping are implemented.
+`BehaviourHistory`, `ReviewExperiment`, `RiskStore` and the `/v2` router
+implement the investigation path. A provider-specific broker adapter, live
+exchange/broker feed, persistent model registry, secured production storage,
+Kafka, WebSocket feed and graph detector remain open.

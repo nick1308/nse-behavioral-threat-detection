@@ -4,9 +4,19 @@ IDP project: a real-time behavioral threat detection prototype for a simulated
 Indian retail trading platform. It learns account and API-client baselines,
 scores unusual events, and returns an explainable 0–100 risk score.
 
-Current standing, measured results, limitations, and a finish plan are in
-[PROGRESS.md](PROGRESS.md). This is a tested feasibility prototype, not a
-production deployment; its evaluation uses synthetic planted patterns.
+**Phase 5 · Account risk and investigations** · The new `/v2` backend
+persists account history and ranks open cases with explanations and analyst
+notes. Across five new synthetic runs it found 49/50 planted incidents and
+generated 44 false investigations. It still flagged 35/50 legitimate
+lookalikes. Real broker performance remains unknown.
+
+See the [walkthrough and evidence](docs/PHASE5.md), [per-run measurements](docs/phase5-results.csv)
+and [roadmap](PROGRESS.md). Phase 6 will connect the analyst dashboard to `/v2`.
+
+```powershell
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\python.exe -m threat_detection.evaluation.phase5 --suite demo --cases
+```
 
 Phase 3 adds an offline [multi-session simulation benchmark](docs/SIMULATION.md).
 The original dashboard replay and historical evaluation remain available.
@@ -30,7 +40,7 @@ after setting `PYTHONPATH` as above, run the following command.
 .\.venv\Scripts\python.exe -m threat_detection.evaluation.phase4 --suite demo --cases
 ```
 
-The dashboard and API still use the original scoring policy.
+The dashboard and unversioned routes still use the original scoring policy.
 
 ## Current implementation
 
@@ -42,7 +52,7 @@ The dashboard and API still use the original scoring policy.
   history, per-client request rates, matched order-cancel timing, and Indian
   regular-session context.
 - `detection/`: explainable rolling z-score rules plus a separately fitted
-  Isolation Forest anomaly layer. The API combines them by taking the larger
+  Isolation Forest anomaly layer. The original `/score` combines them by taking the larger
   score and returns both layer scores; a Forest-only outlier reaches the review
   threshold but is not promoted to high severity; the Forest does not assign
   attack types.
@@ -51,7 +61,8 @@ The dashboard and API still use the original scoring policy.
   recall, and per-event processing latency.
 - `api/`: FastAPI `/health`, `/score`, optional mapped `/score/source`, `/events`,
   and synthetic replay endpoints, plus the local dashboard and bounded SQLite
-  event-summary history.
+  event-summary history. The separate `/v2` routes use correlated behaviour
+  with Forest assistance and retain case decisions, account baselines and peer data.
 
 The ingestion `base.py` defines `EventSource` and `BrokerEventAdapter` contracts;
 the feature and detection `base.py` files define `FeatureExtractor` and
@@ -63,8 +74,9 @@ accepts one normalized JSON event for scoring, and shows scores, reasons, and
 recent history. A broker-specific adapter must map source fields to the
 canonical event before submission; the UI does not connect to a broker. Recent
 score summaries persist in local SQLite at `data/events.sqlite3` by default;
-set `THREAT_DETECTION_DB_PATH` to choose another file. Rolling feature state
-and the fitted demo model remain process-local, and SQLite history has no
+set `THREAT_DETECTION_DB_PATH` to choose another file. The legacy extractor
+and fitted models remain process-local. The v2 submitted workspace restores
+account features after restart. SQLite history has no
 authentication or encryption, so this is for local demonstration only. A
 production broker deployment needs secured storage, access control, retention
 policy, and durable baseline/model lifecycle. Kafka, graph-based fraud rings,
@@ -134,9 +146,9 @@ docker build -t threat-detection .
 docker run -p 8000:8000 -v threat-detection-data:/app/data threat-detection
 ```
 
-The named Docker volume retains local SQLite score history across container
-recreation. It does not persist rolling feature state or provide production
-data protection.
+The named volume is intended to retain file-backed SQLite data, including
+v2 submitted history and cases. The demo workspace is temporary.
+The container build and volume recovery still need verification.
 
 ## Team
 

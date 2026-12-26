@@ -3,6 +3,17 @@
 Real-Time Behavioral Threat Detection for Trading Systems — IDP, Aug–Feb/Mar
 Team: Ankit V, Tusya S, Vishal Basker · Guide: Dr. Karmel A
 
+## Phase 5 update · Account investigations
+
+The [Phase 5 report](docs/PHASE5.md) records the current backend
+decisions with before-and-after evidence. We kept `/score` available to
+preserve the existing dashboard. The new `/v2` path uses correlated
+signals with a bounded Forest contribution, explicit checks for limited
+history and optional independent confirmation. SQLite keeps related
+updates atomic. One case per account per Indian calendar day reduces
+duplicate work but can group different incidents. The analyst still
+has the event history. Earlier decisions below document the original design.
+
 This document exists to answer the guide's feedback directly: what are we building, why, and on what basis. Every non-obvious decision below is backed by a specific reason and, where relevant, a citation.
 
 ---

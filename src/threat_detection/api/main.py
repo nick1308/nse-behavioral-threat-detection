@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from threat_detection.api.event_store import SQLiteEventStore
+from threat_detection.api.risk_routes import risk_router
 from threat_detection.detection.ensemble import ZScoreIsolationForestEnsemble
 from threat_detection.detection.zscore import ZScoreAnomalyDetector
 from threat_detection.evaluation.harness import fit_isolation_forest
@@ -206,6 +207,10 @@ def score_source_event(
     source_event: dict[str, Any] = Body(...),
     authorization: str | None = Header(default=None),
 ) -> dict[str, Any]:
+    return _score_and_record(_normalize_source(source_event, authorization))
+
+
+def _normalize_source(source_event: dict[str, Any], authorization: str | None) -> EventIn:
     """Map a configured flat broker record, then score its normalized event.
 
     This endpoint does not connect to a broker. It is disabled unless a
@@ -247,4 +252,7 @@ def score_source_event(
             for item in error.errors()
         ]
         raise HTTPException(status_code=422, detail=safe_errors) from error
-    return _score_and_record(normalized_event)
+    return normalized_event
+
+
+app.include_router(risk_router(_normalize_source))

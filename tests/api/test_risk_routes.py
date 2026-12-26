@@ -1,0 +1,114 @@
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+
+from threat_detection.api import main, risk_routes
+from threat_detection.detection.review import ReviewExperiment
+from threat_detection.detection.risk import Confirmation
+from threat_detection.ingestion.simulation.benchmark import BrokerageEventSource, PRESETS
+
+client = TestClient(main.app)
+START = datetime(2026, 1, 1, tzinfo=timezone.utc)
+
+
+@pytest.fixture(scope="module")
+def model():
+    fitted = ReviewExperiment()
+    fitted.fit(*(list(BrokerageEventSource(replace(PRESETS[k], accounts=10)).observations())
+                 for k in ("train", "calibration")), forest_only=True)
+    return fitted
+
+
+@pytest.fixture
+def workspace(tmp_path, model, monkeypatch):
+    w = risk_routes.Workspace(tmp_path / "risk.db", model_provider=lambda: model)
+    monkeypatch.setattr(risk_routes, "_workspace", w)
+    monkeypatch.delenv("THREAT_DETECTION_API_KEY", raising=False)
+    yield w
+    w.store.close()
+    w.demo.close()
+
+
+def event(i=0, kind="ORDER", **changes):
+    return dict(event_id=str(i), account_id="A", session_id="s", device_id="phone",
+                event_type=kind, timestamp=(START + timedelta(seconds=i)).isoformat(timespec="seconds"),
+                **changes)
+
+
+def test_isolated_demo_repeatability_and_investigation_flow(workspace):
+    assert not client.get("/v2/summary").json()["model_ready"]
+    assert client.post("/v2/model/prepare").json()["calibration_days"] > 0
+    assert client.get("/v2/summary").json()["model_ready"]
+    original = client.post("/v2/score", json=event(order_value=100)).json()
+    assert original["review"] is False
+    first = client.post("/v2/demo/replay").json()
+    assert first["accounts"] == 50 and first["cases"] > 0
+    assert client.get("/v2/summary").json()["events"] == 1
+    assert client.get("/v2/summary?demo=true").json()["events"] == first["events"]
+    assert client.get("/v2/cases").json()["cases"] == []
+    rows = client.get("/v2/cases?demo=true&status=open").json()["cases"]
+    assert len(rows) == first["cases"]
+    assert [r["peak"] for r in rows] == sorted([r["peak"] for r in rows], reverse=True)
+    case = rows[0]
+    url = f"/v2/cases/{case['id']}?demo=true"
+    assert client.get(url).json()["actions"][0]["status"] == "open"
+    timeline = client.get(f"/v2/accounts/{case['account']}/events?demo=true&limit=500")
+    assert any(row["case_id"] == case["id"] for row in timeline.json()["events"])
+    for name in ("is_attack", "attack_type", "scenario", "case_id_hidden", "device_id", "ip_address"):
+        assert name not in timeline.text
+    action = {"status": "investigating", "revision": case["revision"], "note": "Checking evidence"}
+    assert client.patch(url, json=action).json()["actions"][-1]["note"] == action["note"]
+    assert client.patch(url, json=action).status_code == 409
+    assert client.post("/v2/demo/replay").json() == first
+    assert client.get(url).json()["status"] == "open"
+    assert client.get("/v2/accounts").json()["accounts"][0]["account"] == "A"
+    assert client.get("/v2/cases/999").status_code == 404
+    assert client.get("/v2/accounts?limit=501").status_code == 422
+    assert client.post("/v2/demo/replay?preset=evaluation").status_code == 422
+
+
+def test_mapped_ingestion_requires_config_and_cannot_supply_own_grants(workspace, monkeypatch):
+    assert client.post("/v2/score/source", json={}).status_code == 503
+    monkeypatch.setenv("THREAT_DETECTION_API_KEY", "test-key")
+    monkeypatch.setenv("THREAT_DETECTION_FIELD_MAP", '{"account_id":"account"}')
+    monkeypatch.setattr(main, "_source_api_key", "test-key")
+    monkeypatch.setattr(main, "_broker_event_adapter", main._build_source_adapter())
+    headers = {"Authorization": "Bearer test-key"}
+    for route in ("/v2/summary", "/v2/accounts", "/v2/cases"):
+        assert client.get(route).status_code == 401
+    assert client.post("/v2/score", json=event()).status_code == 401
+    payload = event(order_value=100)
+    payload["account"] = payload.pop("account_id")
+    response = client.post("/v2/score/source", headers=headers, json=payload)
+    assert response.status_code == 200
+    assert response.json()["account_id"] == "A"
+    assert client.post("/v2/score", headers=headers, json=event(order_value=100)).json()["duplicate"]
+    assert client.post("/v2/score", headers=headers, json=event(order_value=101)).status_code == 409
+    for field in ("is_attack", "confirmation", "approved", "channel"):
+        assert client.post("/v2/score", headers=headers, json=event(**{field: True})).status_code == 422
+
+
+def test_coarse_cancellations_use_counts_and_respect_server_grant(workspace):
+    workspace.confirmations = (Confirmation(account_id="A", session_id="s", device_id="phone",
+        valid_from=START, valid_until=START+timedelta(minutes=1), max_cancels_per_minute=4,
+        reference="approval-1", kind="automation"),)
+    scores = []
+    for i in range(5):
+        client.post("/v2/score", json=event(2*i, order_value=100))
+        response = client.post("/v2/score", json=event(2*i+1, "CANCEL_ORDER", original_order_id=str(2*i)))
+        scores.append(response.json())
+    assert scores[3]["confirmation"] == "approval-1" and not scores[3]["review"]
+    assert scores[4]["review"] and scores[4]["pattern"] == "automated_trading"
+    assert "regularity unavailable" in scores[4]["explanation"]
+    assert client.post("/v2/score", json=event(-1)).status_code == 409
+    assert client.get("/v2/summary").json()["events"] == 10
+
+
+def test_invalid_configuration_fails_closed(monkeypatch):
+    monkeypatch.setattr(risk_routes, "_workspace", None)
+    monkeypatch.setenv("THREAT_DETECTION_CONFIRMATIONS", '[{"reference":"incomplete"}]')
+    response = client.get("/v2/summary")
+    assert response.status_code == 503
+    assert "incomplete" not in response.text

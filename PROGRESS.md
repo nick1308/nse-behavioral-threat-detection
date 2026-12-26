@@ -1,18 +1,19 @@
 # Project status and finish plan
 
-Status checked on 2026-12-23. This is the living product-status page. Files in
+Status checked on 2026-12-26. This is the living product-status page. Files in
 `Claude outputs/` are historical Review II snapshots, not current product evidence.
 
 ## Progress at a glance
 
-**Phase 3 · offline data and simulation** `██████` 6 of 6 dataset presets audited.
-The earlier 60% product estimate was subjective. This count measures dataset
-checks only. [Commands and evidence](docs/SIMULATION.md) are reproducible.
+**Phase 4 · detection experiments completed** `████░░░░░░░░` 4 of 12 roadmap phases.
+The [reserved runs](docs/PHASE4.md) found 49 of 50 incidents with 219 false
+investigations. The candidate exceeded the workload budget and caught 7 of
+10 stress cases. Phase 5 covers the backend and risk engine.
 
 | Workstream | Verified | Still open |
 |---|---|---|
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
-| Detection | Existing rolling features, z-score, Forest and combined score | Measure incident recall and false alerts on the new stream before selecting changes |
+| Detection | Offline comparison on five reserved populations | Validate the Forest-assisted candidate in the backend and address false reviews |
 | Analyst dashboard | Original replay, normalized submission, explanations and history | New stream integration and usability checks |
 | Operation | SQLite summaries and optional protected flat-field mapping | Durable feature state, real provider integration and deployment checks |
 
@@ -26,8 +27,8 @@ checks only. [Commands and evidence](docs/SIMULATION.md) are reproducible.
   displayed risk comes from stronger z-score evidence.
 - FastAPI `/health` and `/score`; `/score` rejects evaluation labels and returns
   an explainable risk score, layer scores, and a z-score pattern guess.
-- The local suite passed 127 tests with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51281575393)
+- The local suite passed 162 tests with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51326271640)
   passed pytest and the simulator demo on Python 3.11 and 3.13.
   Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
   original generator. No model has been promoted from the new datasets.

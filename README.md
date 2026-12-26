@@ -22,6 +22,16 @@ The first command checks the order ledger and case assignments. The second
 compares the amount of variation in the old and new training inputs. Neither
 changes the model used by the API.
 
+The [Phase 4 detection report](docs/PHASE4.md) compares review workload,
+misses and false alarms on the new simulator. To inspect individual decisions
+after setting `PYTHONPATH` as above, run the following command.
+
+```powershell
+.\.venv\Scripts\python.exe -m threat_detection.evaluation.phase4 --suite demo --cases
+```
+
+The dashboard and API still use the original scoring policy.
+
 ## Current implementation
 
 - `ingestion/`: canonical `NormalizedEvent` contract, abstract broker adapter

@@ -2,7 +2,7 @@
 
 **Read this first.** This file orients team members and AI coding tools on the project,
 its decisions, verified implementation status, and current gaps. Status last checked
-on 2026-12-23. Verify the checkout before repeating test or performance claims.
+on 2026-12-26. Verify the checkout before repeating test or performance claims.
 
 If you're pasting this into your own Claude/ChatGPT session to get help, paste this
 whole file first and say "this is context for a project I'm contributing to."
@@ -50,7 +50,7 @@ choice, here's why" — **none of these are guaranteed outcomes**, they're worki
 we've committed to revising once we have real measured numbers. If a guide asks "why
 80%?", the honest answer is in that doc — don't claim more certainty than we have.
 
-## Verified implementation status (2026-12-23)
+## Verified implementation status (2026-12-26)
 
 | Component | Status | File(s) |
 |---|---|---|
@@ -65,7 +65,8 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | FastAPI `/health`, `/score`, SQLite event history, synthetic replay, dashboard JSON event submission | Implemented for local demo; no provider-specific broker integration | `src/threat_detection/api/main.py`, `src/threat_detection/api/event_store.py`, `src/threat_detection/api/static/` |
 | Synthetic evaluation harness | Implemented; scenario and event metrics recorded | `src/threat_detection/evaluation/`, `docs/EVALUATION_BASELINE.md` |
 | Isolation Forest and score combiner | Implemented in evaluation and `/score`; fixed-seed normal-only fit and calibration streams | `src/threat_detection/detection/`, `src/threat_detection/api/main.py` |
-| **Test suite** | **127 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-23 |
+| Phase 4 detection experiments | Offline Forest-assisted candidate selected for backend validation. The API retains its original policy. | [Results and limitations](docs/PHASE4.md) |
+| **Test suite** | **162 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-23 |
 
 Run it yourself: `uvicorn threat_detection.api.main:app --app-dir src --reload`, then
 POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/score`, use the

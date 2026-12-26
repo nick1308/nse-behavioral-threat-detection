@@ -5,9 +5,13 @@ Status checked on 2026-12-26. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 5 · backend and risk engine complete** `█████░░░░░░░` 5 of 12 roadmap phases.
-**Next · Phase 6 analyst frontend.** Connect the ranked accounts, evidence,
-timeline and case decisions to the browser and verify the workflow end to end.
+**Phase 6 · analyst dashboard complete** `██████░░░░░░` 6 of 12 roadmap phases.
+This counts phases. It does not estimate production readiness or remaining hours.
+
+The [dashboard walkthrough](docs/PHASE6.md) shows how to inspect risk,
+trace the model contribution, review account history and record decisions.
+The next recommended check is a sustained mixed-account replay through the
+submitted workspace with concurrent readers and restart recovery.
 
 The [Phase 5 report and walkthrough](docs/PHASE5.md) compare the
 [Phase 4 model](docs/PHASE4.md) with the new policy on the same inputs.
@@ -20,7 +24,7 @@ older regression tests and the combined stress case separately.
 |---|---|---|
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
 | Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
-| Analyst dashboard | Original replay, normalized submission, explanations and history | Connect the new case workflow and test usability |
+| Analyst dashboard | v2 overview, three simulations, submitted data, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
 | Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Late data buffering, provider integration, access controls and deployment checks |
 
 ## Current backend
@@ -28,13 +32,14 @@ older regression tests and the combined stress case separately.
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **187 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51918628381)
+- The local suite passed **189 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51949993099)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
-- A warm single-account HTTP run measured 48.17 ms p95. The browser
-  display target and sustained multi-account throughput remain unverified.
+- The earlier warm single-account HTTP run measured 48.17 ms p95. A
+  separate local browser test showed six 15-event bursts on screen in
+  1.78–2.31 seconds across Chrome and Edge. Sustained load remains open.
 
-## Original dashboard and unversioned routes
+## Historical reference and unversioned routes
 
 - A Python backend with abstract `EventSource`, `FeatureExtractor`, and
   `AnomalyDetector` contracts and concrete synthetic source, rolling feature
@@ -47,12 +52,9 @@ older regression tests and the combined stress case separately.
 - Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
   original generator.
 - Docker packaging files exist. An image build remains unverified in this review.
-- A local analyst dashboard is served by FastAPI. It replays a fixed-seed,
-  fixed-start-time synthetic stream, shows recent event risk, explanations,
-  detector component scores, suspected pattern guesses, and risk filters. It
-  also accepts one canonical normalized event as JSON and displays the saved
-  score and explanation. Broker source records still need a deployment-specific
-  mapping before submission; an optional configured `/score/source` endpoint
+- The former dashboard used the earlier synthetic stream and detector.
+  The unversioned endpoints still work for comparison. Broker source records
+  need a deployment-specific mapping. The optional `/score/source` endpoint
   now authenticates with a configured bearer key and runs flat-field mappings
   through the same scoring path. This is a local integration safeguard, not
   production identity management. Scored summaries
@@ -90,18 +92,16 @@ older regression tests and the combined stress case separately.
    `/score/source` endpoint uses configured flat-field mappings and bearer-key
    authorization. Configure and validate a provider mapping only after choosing
    a provider and receiving its
-   authorized event schema. The demo uses `SyntheticEventSource`; no live
+   authorized event schema. The dashboard uses `BrokerageEventSource`; no live
    integration is claimed.
 2. **Refine the risk assessment.** Keep explanations tied to observable signals,
    validate threshold behavior, evaluate authorised lookalikes and obtain
    independent data before making production claims.
-3. **Review the analyst experience.** Exercise the dashboard with normal and
-   attack examples, tune usability/accessibility, and verify alert detail and
-   filter behavior in a browser.
-4. **Make the workflow reliable.** Specify startup, model initialization,
-   rolling-feature reset/restart behavior, validation, loading/error/empty
-   states, and test the complete UI-to-score path. The v2 model needs
-   preparation on startup. The earlier dashboard extractor resets on restart.
+3. **Review the analyst experience.** Observe new users completing investigations,
+   checking evidence and identifying legitimate lookalikes without coaching.
+4. **Make the workflow reliable.** Exercise concurrent ingestion, browser
+   refresh, restart and capacity handling together. The local checks cover
+   these components in smaller scenarios.
 5. **Validate product behavior.** Verify representative normal and attack
    scenarios, review false alarms, and add independent attack variations.
    Curated lower-magnitude/timing variants now have a separate check, but still

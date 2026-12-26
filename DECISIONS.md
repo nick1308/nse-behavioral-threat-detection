@@ -3,6 +3,16 @@
 Real-Time Behavioral Threat Detection for Trading Systems — IDP, Aug–Feb/Mar
 Team: Ankit V, Tusya S, Vishal Basker · Guide: Dr. Karmel A
 
+## Phase 6 update · Analyst dashboard
+
+The [dashboard](docs/PHASE6.md) uses the v2 backend. We kept one local
+service and rendered the charts from stored observations to simplify
+setup and avoid another copy of scoring logic. The UI distinguishes
+individual alerts from daily cases and shows how ML changed the evidence.
+The service rejects conflicting edits and stale demo generations sent
+by the browser. Two-second polling is a local engineering choice whose
+limits still need testing at sustained load.
+
 ## Phase 5 update · Account investigations
 
 The [Phase 5 report](docs/PHASE5.md) records the current backend

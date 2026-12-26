@@ -4,14 +4,31 @@ IDP project: a real-time behavioral threat detection prototype for a simulated
 Indian retail trading platform. It learns account and API-client baselines,
 scores unusual events, and returns an explainable 0–100 risk score.
 
-**Phase 5 · Account risk and investigations** · The new `/v2` backend
+## Sentinel analyst dashboard
+
+After [setup](#setup), run the following command from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn threat_detection.api.main:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+Open [Sentinel](http://127.0.0.1:8000/). The first visit prepares a
+500-account synthetic simulation. Select the highest-ranked case, inspect
+the timeline and scoring details, then record a decision. Read the
+[Phase 6 walkthrough and browser checks](docs/PHASE6.md).
+
+![Sentinel dashboard with synthetic accounts](docs/sentinel-overview.png)
+
+## Detection evidence
+
+The `/v2` backend
 persists account history and ranks open cases with explanations and analyst
 notes. Across five new synthetic runs it found 49/50 planted incidents and
 generated 44 false investigations. It still flagged 35/50 legitimate
 lookalikes. Real broker performance remains unknown.
 
 See the [walkthrough and evidence](docs/PHASE5.md), [per-run measurements](docs/phase5-results.csv)
-and [roadmap](PROGRESS.md). Phase 6 will connect the analyst dashboard to `/v2`.
+and [roadmap](PROGRESS.md). The dashboard uses `/v2` for all scoring and investigation work.
 
 ```powershell
 $env:PYTHONPATH = "src"
@@ -19,7 +36,7 @@ $env:PYTHONPATH = "src"
 ```
 
 Phase 3 adds an offline [multi-session simulation benchmark](docs/SIMULATION.md).
-The original dashboard replay and historical evaluation remain available.
+The original unversioned replay endpoint and historical evaluation remain available.
 With the project virtual environment installed, run these from the repository root.
 
 ```powershell
@@ -40,7 +57,7 @@ after setting `PYTHONPATH` as above, run the following command.
 .\.venv\Scripts\python.exe -m threat_detection.evaluation.phase4 --suite demo --cases
 ```
 
-The dashboard and unversioned routes still use the original scoring policy.
+The unversioned routes retain the original scoring policy.
 
 ## Current implementation
 
@@ -66,12 +83,12 @@ The dashboard and unversioned routes still use the original scoring policy.
 
 The ingestion `base.py` defines `EventSource` and `BrokerEventAdapter` contracts;
 the feature and detection `base.py` files define `FeatureExtractor` and
-`AnomalyDetector`. `NormalizedEvent` is the shared input model. At API import, the demo Forest is fit and calibrated
+`AnomalyDetector`. `NormalizedEvent` is the shared input model. At API import, the legacy Forest is fit and calibrated
 on separate, reproducible normal-only synthetic streams. The model remains in
 memory for that process, and Forest scoring is held during account cold start.
-The local analyst dashboard connects to the API, replays synthetic events,
-accepts one normalized JSON event for scoring, and shows scores, reasons, and
-recent history. A broker-specific adapter must map source fields to the
+The dashboard prepares a separate v2 model on demand. It supports three
+simulations, normalized JSON submissions, account search, risk explanations,
+case decisions, event timelines and CSV export. A provider adapter must map source fields to the
 canonical event before submission; the UI does not connect to a broker. Recent
 score summaries persist in local SQLite at `data/events.sqlite3` by default;
 set `THREAT_DETECTION_DB_PATH` to choose another file. The legacy extractor

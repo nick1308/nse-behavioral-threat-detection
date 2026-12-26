@@ -2,10 +2,20 @@
 
 Real-Time Behavioral Threat Detection for Trading Systems — IDP
 
+## Phase 6 dashboard
+
+[Sentinel](PHASE6.md) uses same-origin HTML, CSS, JavaScript and SVG.
+The browser reads `/v2/overview`, paginates accounts, cases and scored
+events on the server and checks `/v2/summary` for changes while visible.
+It sends the current case revision with updates and a generation identifier
+with demo requests. Charts and rows come from the selected database.
+An event's evidence trace records the inputs to the existing priority
+calculation. The UI never trains or scores a model.
+
 ## Phase 5 investigation path
 
 The [risk backend](PHASE5.md) adds a versioned path alongside the original
-dashboard. Both accept the same normalized event format.
+scoring endpoint. Both accept the same normalized event format.
 
 ```text
 POST /v2/score or /v2/score/source

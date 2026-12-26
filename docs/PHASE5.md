@@ -3,14 +3,14 @@
 **What an analyst gets** · A ranked list of accounts, an explanation of the
 strongest signal, a timeline and a case that can be investigated, escalated
 or closed. A later alert can reopen that day's case. The service never
-executes or blocks trades. The [existing dashboard](../README.md) still
-uses the earlier API. Connecting the investigation workflow is Phase 6.
+executes or blocks trades. The [Phase 6 dashboard](PHASE6.md) now uses
+this investigation workflow. The measurements below describe Phase 5.
 
 ## Evidence and limits
 
 Each row compares the same events and alert threshold. The baseline is
 the [Phase 4 correlation plus Isolation Forest candidate](PHASE4.md).
-The candidate is the new `/v2` policy. The old dashboard uses a separate
+The candidate is the new `/v2` policy. The old dashboard used a separate
 z-score and Forest ensemble. All results below use simulated traffic and
 **zero operator confirmations**.
 

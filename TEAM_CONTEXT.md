@@ -28,7 +28,7 @@ completed survey.
 - **Phase 5 account monitoring** combines behavioural evidence with a bounded
   Isolation Forest increase. Read [the walkthrough](docs/PHASE5.md) for
   workload, the remaining miss, legitimate lookalikes and operational limits.
-  Phase 6 connects the analyst frontend to the new backend.
+  [Phase 6](docs/PHASE6.md) connects the analyst frontend to the new backend.
 - **Original dashboard detection** uses a rolling per-account statistical baseline (z-score, built)
   as an interpretable floor, plus an Isolation Forest comparison fit on normal-only
   synthetic histories. `/score` combines layers by maximum score and includes both
@@ -61,7 +61,7 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | System design + architecture diagram | Done | `docs/DESIGN.md` |
 | Literature references and rationale | Partial; no standalone survey document | `DECISIONS.md`, `docs/REQUIREMENTS.md` |
 | Synthetic event generator (3 attack types, labeled, fixed-seed reproducible with fixed start time) | Implemented | `src/threat_detection/ingestion/synthetic.py` |
-| Phase 3 offline simulation | Six datasets audited, case truth and fill ledger isolated from observable events. Dashboard still uses the original replay. | [Simulation and evidence](docs/SIMULATION.md) |
+| Phase 3 simulation | Case truth and fill ledger isolated from observable events. Dashboard offers standard, quick and stress runs. | [Simulation and evidence](docs/SIMULATION.md) |
 | Canonical event model and broker mapping | Reusable model, flat-field adapter, and optional bearer-protected configured `/score/source` path implemented; no provider-specific mapping or connection | `src/threat_detection/ingestion/schema.py`, `src/threat_detection/ingestion/base.py`, `src/threat_detection/api/main.py` |
 | Rolling features (quantity/value, device/login context, per-client API rate, matched cancel sequence, market-time context) | Implemented | `src/threat_detection/features/rolling_stats.py` |
 | Explainable z-score detector (risk score and attack-pattern guess) | Implemented | `src/threat_detection/detection/zscore.py` |
@@ -70,10 +70,11 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | Isolation Forest and score combiner | Implemented in evaluation and `/score`; fixed-seed normal-only fit and calibration streams | `src/threat_detection/detection/`, `src/threat_detection/api/main.py` |
 | Phase 4 detection experiments | Forest-assisted candidate selected for backend validation | [Results and limitations](docs/PHASE4.md) |
 | Phase 5 risk backend | Ranked accounts, cases and persistent features. 49/50 new simulated incidents found, 44 false investigations, 35/50 controls flagged | [Evidence and reproduction](docs/PHASE5.md) |
-| **Test suite** | **187 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-26 |
+| Phase 6 dashboard | v2 charts, cases, evidence trace, timelines, notes, submission, export, filters and browser checks | [Panel demo and tests](docs/PHASE6.md) |
+| **Test suite** | **189 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-26 |
 
 Run it yourself: `uvicorn threat_detection.api.main:app --app-dir src --reload`, then
-POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/score`, use the
+POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/v2/score`, use the
 interactive docs at `http://localhost:8000/docs`, or open the analyst dashboard at
 `http://localhost:8000/` to run the synthetic replay or submit a normalized event.
 Broker source fields can be mapped with `THREAT_DETECTION_FIELD_MAP` and
@@ -90,12 +91,13 @@ boundary and limitations.
    hand-designed signals and are not independent evidence; broader claims require
    independent attack patterns and broker-like data.
 2. **End-to-end timing.** The v2 warm HTTP check measured 48.17 ms p95 for
-   100 sequential requests on one account. Browser timing and real load remain open.
+   100 sequential requests on one account. Six warm browser checks took
+   1.78–2.31 seconds. Realistic sustained load remains open.
 3. **Model lifecycle.** The original model fits at module import. The v2
    model fits on first use or `POST /v2/model/prepare` per process. Model
    persistence, retraining and a real account population remain open.
-4. **Analyst workflow.** Connect the browser to the v2 case list, account
-   timeline, score explanation and investigation actions. Verify accessibility.
+4. **Analyst workflow.** Chrome and Edge passed the local workflow. Obtain
+   independent usability and accessibility feedback.
 5. **Persistence and broker adapter.** File-backed v2 submissions restore
    feature state and case history after restart. The legacy extractor resets.
    Storage lacks production access controls. The contract and configurable field mapper

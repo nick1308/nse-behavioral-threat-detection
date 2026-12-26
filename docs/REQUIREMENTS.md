@@ -74,8 +74,10 @@ completeness since it constrains architecture (see `DESIGN.md`).
 - [Phase 5](PHASE5.md) detected 49/50 planted incidents across five new
   synthetic populations. Each run had a benign event false-positive rate
   below 0.04%. The 44 false investigations in 93 reviews demonstrate why
-  the event rate alone cannot predict analyst workload. The local warm
-  HTTP check excludes the browser. The five-second display target remains open.
+  the event rate alone cannot predict analyst workload.
+- [Phase 6](PHASE6.md) verified six local warm 15-event bursts in Chrome
+  and Edge. All appeared in the queue in under five seconds. This limited
+  test leaves realistic sustained load and provider latency open.
 - The remaining detector figures below describe the original `/score` route.
 
 - Fixed-seed z-score, Isolation Forest, and combined measurements are recorded

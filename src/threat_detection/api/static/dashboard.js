@@ -57,7 +57,7 @@ const glyph = ([name,tone,tint,key]) => `<i class="glyph" style="--tone:${tone};
 const pair = (label,value) => `<div class="pair"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
 function risk(score) {
   const color = score >= 70 ? '#d84850' : score >= 50 ? '#ac6500' : '#007b70';
-  const value = Math.min(score < 70 ? 69.9 : 100,Number(score.toFixed(1)));
+  const value = Math.min(score < 50 ? 49.9 : score < 70 ? 69.9 : 100,Number(score.toFixed(1)));
   return `<span class="risk" style="--tone:${color}" title="Priority ${score.toFixed(2)} of 100"><b>${value}</b><i class="meter"><span style="width:${score}%"></span></i></span>`;
 }
 let demo = sessionStorage.getItem('sentinel-view') !== 'submitted';
@@ -308,9 +308,10 @@ function query() {return view==='overview'?{status:'pending'}:filters;}
 async function loadPage() {
   if (!snapshot) return;
   const id=++queryId;
+  const requestScope=scope();
   $('rows').setAttribute('aria-busy','true');
   try{
-    const result=await api(path(),{...scope(),...query(),offset,limit:limit()});
+    const result=await api(path(),{...requestScope,...query(),offset,limit:limit()});
     if(id!==queryId)return;
     if(!result[path()].length&&offset){offset=0;return loadPage();}
     renderRows(result);
@@ -359,6 +360,7 @@ async function reload(initial=false){
       current=await api('overview',{demo});
       if(!current.preset)throw new Error('The simulation is still preparing. Refresh shortly.');
     }
+    if(dialog.open && snapshot && snapshot.generation!==current.generation) return;
     if(snapshot && snapshot.generation!==current.generation) {
       $('rows').innerHTML=busyText;
       pageRows=[];
@@ -421,7 +423,7 @@ function evidence(r) {
       Evidence ${trace.assisted>trace.cutoff?'exceeded':'did not exceed'} the cutoff before policy checks.
       These are evidence units. The backend converts them to a 0–100 priority.</p></div>`:''}
     ${pair('Event ID',r.event_id)}${pair('Reason',title(r.reason))}${pair('Policy',r.policy)}${pair('Model',r.model)}
-    <p>The baseline combines behaviour and statistical rarity. The final priority includes policy checks. A score of 50 starts review. It is not a probability.</p></details>`;
+    <p>The baseline combines behaviour and statistical rarity. The final priority includes policy checks. Review begins at 50. Scores express priority, not probability.</p></details>`;
 }
 const advice={
   api_abuse:'Check for retries or an approved high-volume client. Compare the burst with the client’s previous activity.',
@@ -442,9 +444,10 @@ function decisionPanel(c){
 }
 async function caseDrawer(id) {
   const token=modal(envName(),'Investigation',busyText,true);
-  const c=await api('cases/'+id,scope());
+  const source=scope();
+  const c=await api('cases/'+id,source);
   if(token!==modalId||!dialog.open)return;
-  currentCase=c;
+  currentCase={...c,source};
   const pattern=patterns[c.peak_record.pattern];
   modal(envName()+'  /  Case #'+c.id,c.account,
     `<div class="summary-line">${glyph(pattern)}<div><strong>${pattern[0]}</strong>
@@ -660,7 +663,7 @@ async function handleForm(form) {
     case 'decision-form':{
       const note=$('note').value.trim();
       if(!note)throw new Error('Enter a note before saving.');
-      const updated=await api('cases/'+currentCase.id,scope(),'PATCH',{status:$('status').value,note,revision:currentCase.revision});
+      const updated=await api('cases/'+currentCase.id,currentCase.source,'PATCH',{status:$('status').value,note,revision:currentCase.revision});
       dialog.close();await reload();
       toast('Case #'+updated.id+' · '+statuses[updated.status]+' saved');break;
     }

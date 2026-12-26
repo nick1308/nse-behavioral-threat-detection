@@ -57,7 +57,7 @@ const glyph = ([name,tone,tint,key]) => `<i class="glyph" style="--tone:${tone};
 const pair = (label,value) => `<div class="pair"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
 function risk(score) {
   const color = score >= 70 ? '#d84850' : score >= 50 ? '#ac6500' : '#007b70';
-  const value = Math.floor(score*10)/10;
+  const value = Math.min(score < 70 ? 69.9 : 100,Number(score.toFixed(1)));
   return `<span class="risk" style="--tone:${color}" title="Priority ${score.toFixed(2)} of 100"><b>${value}</b><i class="meter"><span style="width:${score}%"></span></i></span>`;
 }
 let demo = sessionStorage.getItem('sentinel-view') !== 'submitted';
@@ -102,7 +102,10 @@ function problem(error) {
   if (error.status===401) {
     connection(false);key='';snapshot=null;pageRows=[];$('content').hidden=true;
     $('case-count').textContent='';
-    unlock();return;
+    const retry=Boolean($('unlock'));
+    unlock();
+    if(retry){$('dialog-error').textContent='Key rejected. Check the configured API key.';$('dialog-error').hidden=false;}
+    return;
   }
   if (dialog.open && $('dialog-error')) {
     $('dialog-error').hidden=false;
@@ -312,7 +315,14 @@ async function loadPage() {
     if(!result[path()].length&&offset){offset=0;return loadPage();}
     renderRows(result);
     $('rows').removeAttribute('aria-busy');
-  } catch(e){if(id===queryId)problem(e);}
+  } catch(e){
+    if(id===queryId){
+      $('rows').removeAttribute('aria-busy');
+      $('rows').innerHTML='<p class="loading-text">Data unavailable. Refresh to retry.</p>';
+      $('found').textContent='';$('pages').innerHTML='';pageRows=[];
+      problem(e);
+    }
+  }
 }
 function paint() {
   const s=snapshot;
@@ -348,6 +358,10 @@ async function reload(initial=false){
       }
       current=await api('overview',{demo});
       if(!current.preset)throw new Error('The simulation is still preparing. Refresh shortly.');
+    }
+    if(snapshot && snapshot.generation!==current.generation) {
+      $('rows').innerHTML=busyText;
+      pageRows=[];
     }
     snapshot=current;
     paint();
@@ -390,13 +404,22 @@ let currentCase, eventFilter, eventStart, timelineId=0, currentEvents=[];
 const envName = () => demo?'Simulation':'Submitted events';
 const busyText='<p class="loading-text">Loading evidence…</p>';
 function evidence(r) {
+  const trace=r.trace;
   return `<div class="evidence"><div class="pair"><b>${r.review?'Review required':'Below review threshold'}</b>${risk(r.risk_score)}</div>
     <p>${esc(r.explanation)}</p></div>
-    ${pair('Event',title(r.event_type)+' · '+full(r.timestamp))}
+    ${pair('Event',title(r.event_type)+' · '+full(r.timestamp)+' IST')}
+    ${r.symbol?pair('Instrument',r.symbol):''}
     ${pair('Evidence quality',title(r.confidence))}
-    ${pair('Baseline → final priority',r.baseline_score.toFixed(2)+' → '+r.risk_score.toFixed(2))}
+    ${pair('Model + behaviour → final',r.baseline_score.toFixed(2)+' → '+r.risk_score.toFixed(2))}
     ${r.confirmation?pair('Confirmation',r.confirmation):''}
-    <details><summary class="link">Scoring details</summary>
+    <details><summary class="link">How was this scored?</summary>
+    ${trace?`<div class="trace">
+      ${pair('Behaviour evidence',trace.correlated.toFixed(3))}
+      ${pair('After Isolation Forest',trace.assisted.toFixed(3))}
+      ${pair('Review cutoff',trace.cutoff.toFixed(3))}
+      <p>${trace.assisted>trace.correlated?'Isolation Forest increased the evidence.':'Isolation Forest added no weight.'}
+      Evidence ${trace.assisted>trace.cutoff?'exceeded':'did not exceed'} the cutoff before policy checks.
+      These are evidence units. The backend converts them to a 0–100 priority.</p></div>`:''}
     ${pair('Event ID',r.event_id)}${pair('Reason',title(r.reason))}${pair('Policy',r.policy)}${pair('Model',r.model)}
     <p>The baseline combines behaviour and statistical rarity. The final priority includes policy checks. A score of 50 starts review. It is not a probability.</p></details>`;
 }
@@ -522,6 +545,7 @@ async function exportCSV() {
   const target=$('export');target.disabled=true;
   try{
     const results=[];
+    target.textContent='Exporting…';
     for(let start=0;;start+=500){
       const data=await api(k,{...params,offset:start,limit:500});
       results.push(...data[k].map(r=>fields(k,r)));
@@ -536,7 +560,7 @@ async function exportCSV() {
     const url=URL.createObjectURL(new Blob(['\uFEFF'+records.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='sentinel-'+source.split(' ')[0].toLowerCase()+'-'+k+'.csv';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),5000);toast(number(results.length)+' rows exported');
-  }finally{target.disabled=false;}
+  }finally{target.disabled=false;target.innerHTML=icon('download')+'Export CSV';}
 }
 
 async function act(button) {

@@ -160,6 +160,10 @@ class RiskStore:
             record = dict(account_id=event.account_id, event_id=event.event_id,
                           event_type=event.event_type, timestamp=event.timestamp,
                           review=decision.review, **asdict(decision))
+            if baseline.trace is not None:
+                record["trace"] = asdict(baseline.trace)
+            if event.event_type == "ORDER" and event.symbol:
+                record["symbol"] = event.symbol
             record["case_id"] = self._alert(record, at) if decision.review else None
             self.db.execute(
                 "INSERT INTO risk_events(account,event,at,digest,result) VALUES(?,?,?,?,?)",

@@ -161,6 +161,9 @@ def test_investigation_views_cover_full_workspace_and_reject_replaced_demos(work
     assert len(entire["events"]) == 1 and entire["total"] == view["events"]
     path = f"/v2/cases/{case['id']}"
     action = {"revision": case["revision"], "status": "resolved", "note": "Checked"}
+    with workspace.replay_lock:
+        assert client.patch(path, params=params, json=action).status_code == 409
+        assert client.post("/v2/demo/replay").status_code == 409
     client.patch(path, params=params, json=action).raise_for_status()
     client.post("/v2/demo/replay?if_empty=true").raise_for_status()
     changed = client.get("/v2/overview?demo=true").json()

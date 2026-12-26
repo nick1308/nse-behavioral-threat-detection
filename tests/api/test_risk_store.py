@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from threat_detection.api.risk_store import RiskStore, Capacity, Conflict
-from threat_detection.detection.review import ReviewExperiment
+from threat_detection.detection.review import ReviewExperiment, priority
 from threat_detection.ingestion.schema import NormalizedEvent
 from threat_detection.ingestion.simulation.benchmark import PRESETS, BrokerageEventSource
 
@@ -52,6 +52,14 @@ def test_restart_parity_with_frozen_model_and_unchanged_batch_boundaries(tmp_pat
         store = RiskStore(path)
         results.extend(store.submit(events[start:start+383], model))
     assert [r["baseline_score"] for r in results] == [d.score for d in expected]
+    for result, event in zip(results, events, strict=True):
+        if event.event_type == "ORDER":
+            assert result["symbol"] == event.symbol
+        if "trace" in result:
+            trace = result["trace"]
+            assert trace["correlated"] <= trace["assisted"] <= 1.500001 * trace["correlated"]
+            assert priority(trace["assisted"], trace["cutoff"]) == result["baseline_score"]
+    assert any(r.get("trace") for r in results)
     assert store.summary()["accounts"] == 50
     assert store.summary()["alerts"] == sum(r["review"] for r in results)
     assert all(r["case_id"] is not None for r in results if r["review"])

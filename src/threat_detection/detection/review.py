@@ -2,7 +2,7 @@
 
 from bisect import bisect_left
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from math import floor, isfinite
 
@@ -12,10 +12,18 @@ from threat_detection.ingestion.schema import NormalizedEvent
 
 
 @dataclass(frozen=True, slots=True)
+class EvidenceTrace:
+    correlated: float
+    assisted: float
+    cutoff: float
+
+
+@dataclass(frozen=True, slots=True)
 class Decision:
     score: float
     pattern: str | None
     explanation: str
+    trace: EvidenceTrace | None = None
 
 
 QUIET = Decision(0.0, None, "")
@@ -127,9 +135,13 @@ class ReviewExperiment:
                 score = priority(values[method], self.limits[method])
                 if score < 50:
                     detail = f"{item.detail}. {item.context}" if method in ("correlated", "with_forest") else ""
-                    decisions.append(Decision(score, None, detail))
-                    continue
-                decisions.append(_explain(method, item, score, values))
+                    decision = Decision(score, None, detail)
+                else:
+                    decision = _explain(method, item, score, values)
+                if method == "with_forest":
+                    trace = EvidenceTrace(item.correlated, values[method], self.limits[method])
+                    decision = replace(decision, trace=trace)
+                decisions.append(decision)
         return results
 
 

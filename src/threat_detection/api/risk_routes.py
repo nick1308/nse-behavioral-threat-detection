@@ -75,6 +75,8 @@ class Workspace:
                 fresh.close()
                 raise
             with self.demo_lock:
+                # An editor may still be looking at the old generation. Never
+                # acknowledge a successful edit while its replacement is building.
                 self.demo.close()
                 self.demo = fresh
                 self.preset = preset
@@ -204,7 +206,10 @@ def risk_router(normalize_source):
 
     @router.patch("/cases/{case_id}")
     def update(case_id: int, action: CaseUpdate, demo: bool = False, generation: str | None = None):
-        with _errors(), workspace().read(demo, generation) as store:
+        w = workspace()
+        with _errors(), w.read(demo, generation) as store:
+            if demo and w.replay_lock.locked():
+                raise Conflict("A new demo is being prepared. Refresh before saving")
             return store.update(case_id, action.status, action.note, action.revision)
 
     return router

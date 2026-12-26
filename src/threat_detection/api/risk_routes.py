@@ -132,7 +132,8 @@ def risk_router(normalize_source):
         w = workspace()
         with w.read(demo) as store:
             return {"workspace": "demo" if demo else "submitted", "preset": w.preset if demo else None,
-                    "policy": POLICY, "model": MODEL, "model_ready": w.ready, **store.summary()}
+                    "policy": POLICY, "model": MODEL, "model_ready": w.ready,
+                    "generation": w.generation if demo else None, **store.summary()}
 
     @router.get("/overview")
     def overview(demo: bool = False):

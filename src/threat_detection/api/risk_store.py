@@ -318,9 +318,9 @@ class RiskStore:
         with self.lock, self.db:
             self.db.execute("BEGIN")
             totals = self.summary()
-            pending = self.db.execute(
-                "SELECT COUNT(*) FROM risk_cases WHERE status IN ('open','investigating','escalated')"
-            ).fetchone()[0]
+            pending = dict(self.db.execute(
+                "SELECT day, COUNT(*) FROM risk_cases WHERE status IN ('open','investigating','escalated') "
+                "GROUP BY day"))
             if self._activity_cache is None or self._activity_cache[0] != totals["events"]:
                 days = [dict(r) for r in self.db.execute("""
                     SELECT substr(at,1,10) AS day, COUNT(*) AS events,
@@ -334,7 +334,8 @@ class RiskStore:
                 """))
                 self._activity_cache = totals["events"], days, patterns
             _, days, patterns = self._activity_cache
-            return {**totals, "pending_cases": pending, "days": days, "patterns": patterns}
+            return {**totals, "pending_cases": sum(pending.values()), "pending_by_day": pending,
+                    "days": days, "patterns": patterns}
 
     def timeline(self, account, limit=100, offset=0):
         with self.lock:
@@ -348,6 +349,7 @@ class RiskStore:
                 SELECT (SELECT COUNT(*) FROM risk_accounts) AS accounts,
                        (SELECT COUNT(*) FROM risk_events) AS events,
                        COUNT(*) AS cases, COALESCE(SUM(alerts),0) AS alerts,
+                       COALESCE(SUM(revision),0) AS revisions,
                        COUNT(DISTINCT CASE WHEN status IN ('open','investigating','escalated')
                              THEN account END) AS pending_accounts
                 FROM risk_cases

@@ -145,7 +145,7 @@ def test_investigation_views_cover_full_workspace_and_reject_replaced_demos(work
     params = {"demo": True, "generation": view["generation"]}
     assert view["events"] == sum(day["events"] for day in view["days"])
     assert view["alerts"] == sum(view["patterns"].values()) == sum(day["alerts"] for day in view["days"])
-    assert view["cases"] == view["pending_cases"]
+    assert view["cases"] == view["pending_cases"] == sum(view["pending_by_day"].values())
     queue = client.get("/v2/cases", params=dict(params, limit=1, status="pending")).json()
     case, = queue["cases"]
     assert queue["total"] == view["cases"] > 1
@@ -163,7 +163,10 @@ def test_investigation_views_cover_full_workspace_and_reject_replaced_demos(work
     action = {"revision": case["revision"], "status": "resolved", "note": "Checked"}
     client.patch(path, params=params, json=action).raise_for_status()
     client.post("/v2/demo/replay?if_empty=true").raise_for_status()
-    assert client.get("/v2/overview?demo=true").json()["pending_cases"] == view["cases"] - 1
+    changed = client.get("/v2/overview?demo=true").json()
+    assert changed["pending_cases"] == view["cases"] - 1
+    assert changed["revisions"] == view["revisions"] + 1
+    assert sum(changed["pending_by_day"].values()) == changed["pending_cases"]
     assert client.get(path, params=params).json()["status"] == "resolved"
     client.post("/v2/demo/replay").raise_for_status()
     assert client.patch(path, params=params, json=action).status_code == 409

@@ -34,8 +34,9 @@ def decode(blob: str) -> _Account:
     state.hours = Counter(dict(data["hours"]))
     parse = datetime.fromisoformat
     state.logins = {key: (parse(entry[0]), *entry[1:]) for key, entry in data["logins"].items()}
-    state.submitted = {(session, order): (parse(at), fine)
-                       for session, order, at, fine in data["submitted"]}
+    # Earlier checkpoints did not retain the submitting device. Treat it as unknown.
+    state.submitted = {(session, order): (parse(at), fine, device[0] if device else None)
+                       for session, order, at, fine, *device in data["submitted"]}
     for key, window in data["cancels"].items():
         state.cancels[key] = deque(((parse(t), delay) for t, delay in window), maxlen=100)
     for key, requests, peaks, day, peak in data["clients"]:

@@ -35,6 +35,8 @@ class Evidence:
     value: float = 0
     remote_hour: bool = False
     rapid_cycle: bool = False
+    related_at: datetime | None = None
+    same_device: bool = False
 
 
 @dataclass
@@ -93,7 +95,7 @@ class BehaviourHistory:
             state.cancels.pop(session, None)
             state.submitted = {k: v for k, v in state.submitted.items() if k[0] != session}
         elif event.event_type == "ORDER":
-            state.submitted[session, event.event_id] = (at, _fine(event.timestamp))
+            state.submitted[session, event.event_id] = (at, _fine(event.timestamp), event.device_id)
             if len(state.submitted) > 500:
                 del state.submitted[next(iter(state.submitted))]
             return self._order(state, event, at)
@@ -150,7 +152,8 @@ class BehaviourHistory:
                   float(fresh), float(rare), float(mfa), 0, 0, 0, 0, 0, 0, 0)
         return Evidence("ORDER", vector, strength, correlated, "account_takeover", detail, context,
                         limited=count < 3, fresh=fresh, rare=rare, method=method,
-                        ratio=ratio, value=value, remote_hour=remote)
+                        ratio=ratio, value=value, remote_hour=remote,
+                        related_at=login[0] if login and method else None)
 
 
 def _requests(state, event, at):
@@ -202,7 +205,7 @@ def _cancel(state, event, at):
     submitted = state.submitted.pop((event.session_id, event.original_order_id), None)
     if not submitted:
         return None
-    start, fine = submitted
+    start, fine, device = submitted
     delay = (at - start).total_seconds() * 1000
     if not 0 <= delay <= 30_000:
         return None
@@ -222,4 +225,5 @@ def _cancel(state, event, at):
     context = f"{timing}. Automation permission unknown"
     return Evidence("CANCEL_ORDER", vector, strength, correlated, "automated_trading", detail, context,
                     matched=count, precise=precise,
-                    rapid_cycle=count >= 4 and (at - window[-4][0]).total_seconds() <= 20)
+                    rapid_cycle=count >= 4 and (at - window[-4][0]).total_seconds() <= 20,
+                    related_at=start, same_device=bool(device and event.device_id == device))

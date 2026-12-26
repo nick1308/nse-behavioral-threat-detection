@@ -46,8 +46,11 @@ class Confirmation(BaseModel):
             return False
         if not self.valid_from <= datetime.fromisoformat(event.timestamp) < self.valid_until:
             return False
+        if item.related_at is None or not self.valid_from <= item.related_at < self.valid_until:
+            return False
         if self.kind == "automation":
-            return item.kind == "CANCEL_ORDER" and item.matched <= self.max_cancels_per_minute
+            return (item.kind == "CANCEL_ORDER" and item.same_device
+                    and item.matched <= self.max_cancels_per_minute)
         return (item.kind == "ORDER" and item.method == "mfa" and item.fresh
                 and item.value <= self.max_order_value)
 
@@ -76,7 +79,9 @@ def assess(event: NormalizedEvent, item: Evidence | None, baseline: Decision,
         reason = {
             "ORDER": "Order value unavailable",
             "CANCEL_ORDER": "No recent matching order in this session",
-            "LOGIN": "Login observed. Awaiting session activity",
+            "LOGIN": {True: "Successful login. Awaiting session activity",
+                      False: "Failed login. No successful session established",
+                      None: "Login outcome unavailable"}[event.success],
         }.get(event.event_type, "Context recorded")
         return Assessment(0, 0, None, reason, "limited", "context", None)
 
@@ -94,7 +99,7 @@ def assess(event: NormalizedEvent, item: Evidence | None, baseline: Decision,
     elif item.kind == "ORDER":
         if score < 50 and item.fresh and item.remote_hour and item.method == "password":
             score, reason = 55, "identity_change"
-            detail += ". Password login at least two hours from prior login hours, followed by an order"
+            detail += ". Password login at least two hourly bins from prior login hours, followed by an order"
         elif (score < 50 and not event.device_id and item.rare and item.ratio >= 5
               and item.method == "password"):
             score, reason = 55, "unusual_value"

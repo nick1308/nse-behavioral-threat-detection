@@ -112,3 +112,26 @@ def test_invalid_configuration_fails_closed(monkeypatch):
     response = client.get("/v2/summary")
     assert response.status_code == 503
     assert "incomplete" not in response.text
+
+
+def test_invalid_order_does_not_advance_history_and_login_outcome_is_explicit(workspace):
+    assert client.post("/v2/score", json=event(2, price=100, quantity=2, order_value=10)).status_code == 422
+    outcome = client.post("/v2/score", json=event(1, "LOGIN", success=False)).json()
+    assert "Failed login" in outcome["explanation"]
+    assert client.get("/v2/summary").json()["events"] == 1
+
+
+def test_replacement_needs_confirmed_login_and_order_in_same_window(workspace):
+    workspace.confirmations = (Confirmation(account_id="A", session_id="s", device_id="new",
+        valid_from=START, valid_until=START+timedelta(days=1), max_order_value=2000,
+        reference="replacement-test", kind="replacement"),)
+    for i in range(3):
+        client.post("/v2/score", json=event(2*i, "LOGIN", success=True))
+        client.post("/v2/score", json=event(2*i+1, order_value=100))
+    login = dict(event(10800, "LOGIN", success=True, auth_method="mfa"), device_id="new")
+    client.post("/v2/score", json=login).raise_for_status()
+    confirmed = client.post("/v2/score", json=dict(event(10801, order_value=1900), device_id="new")).json()
+    assert confirmed["baseline_score"] >= 50 and not confirmed["review"]
+    assert confirmed["confirmation"] == "replacement-test"
+    oversized = client.post("/v2/score", json=dict(event(10802, order_value=4000), device_id="new")).json()
+    assert oversized["review"] and oversized["confirmation"] is None

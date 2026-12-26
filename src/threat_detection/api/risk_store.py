@@ -4,6 +4,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+from math import isclose
 from pathlib import Path
 import sqlite3
 from threading import RLock
@@ -91,6 +92,11 @@ class RiskStore:
                 if any(v is not None and not 0.0001 <= v <= 10**18
                        for v in (event.price, event.order_value)):
                     raise ValueError("Amount outside supported range")
+                if event.event_type == "ORDER" and event.quantity and event.price:
+                    computed = event.quantity * event.price
+                    if computed > 10**18 or (event.order_value is not None and not isclose(
+                            computed, event.order_value, rel_tol=1e-14, abs_tol=0.005)):
+                        raise ValueError("Invalid or inconsistent order value")
             return self._submit(events, model, confirmations)
 
     def _submit(self, events, model, confirmations):

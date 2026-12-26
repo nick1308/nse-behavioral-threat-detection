@@ -28,7 +28,8 @@ def confirmation(**changes):
 
 
 def cancellation():
-    return Evidence("CANCEL_ORDER", (), 1, 1, "automated_trading", "Four", "", matched=4)
+    return Evidence("CANCEL_ORDER", (), 1, 1, "automated_trading", "Four", "", matched=4,
+                    same_device=True, related_at=START)
 
 
 @pytest.mark.parametrize("change", [
@@ -48,6 +49,8 @@ def test_authorisation_has_a_bound_and_preserves_the_original_score():
     assert normal.confirmation == "test-1" and "unknown" not in normal.explanation
     excessive = assess(event(), replace(cancellation(), matched=6), BASE, (grant,))
     assert excessive.review
+    for changes in ({"same_device": False}, {"related_at": START-timedelta(seconds=1)}):
+        assert assess(event(), replace(cancellation(), **changes), BASE, (grant,)).review
     with pytest.raises(ValidationError):
         confirmation(max_order_value=1)
     with pytest.raises(ValidationError):
@@ -58,11 +61,12 @@ def test_mfa_is_insufficient_without_independent_confirmation():
     order = event("ORDER")
     grant = confirmation(kind="replacement", max_cancels_per_minute=None, max_order_value=1000)
     item = Evidence("ORDER", (), 1, 1, "account_takeover", "Order", "",
-                    fresh=True, method="mfa", value=999)
+                    fresh=True, method="mfa", value=999, related_at=START)
     assert assess(order, item, BASE).review
     assert not assess(order, item, BASE, (grant,)).review
     assert assess(order, replace(item, value=1001), BASE, (grant,)).review
     assert assess(order, replace(item, method="password"), BASE, (grant,)).review
+    assert assess(order, replace(item, related_at=START-timedelta(seconds=5)), BASE, (grant,)).review
     assert assess(order, item, BASE, (confirmation(),)).review
 
 

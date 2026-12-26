@@ -28,3 +28,4 @@ jobs:
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
       - run: python -m threat_detection.ingestion.simulation --preset demo
+      - run: python -m threat_detection.evaluation.phase5 --suite demo

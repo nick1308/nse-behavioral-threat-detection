@@ -1,5 +1,7 @@
 # NSE Behavioral Threat Detection
 
+**Team members** · [Start here, choose your task and copy your Codex prompt](CONTRIBUTING.md).
+
 IDP project: a real-time behavioral threat detection prototype for a simulated
 Indian retail trading platform. It learns account and API-client baselines,
 scores unusual events, and returns an explainable 0–100 risk score.

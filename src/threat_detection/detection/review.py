@@ -57,23 +57,24 @@ class ReviewExperiment:
         self.limits = {}
 
     def fit(self, training: list[NormalizedEvent], calibration: list[NormalizedEvent],
-            per_thousand: float = 5) -> None:
+            per_thousand: float = 5, *, forest_only: bool = False) -> None:
         train_accounts = {event.account_id for event in training}
         calibration_accounts = {event.account_id for event in calibration}
         if not calibration_accounts or train_accounts & calibration_accounts:
             raise ValueError("Use separate nonempty calibration accounts")
         self.limits = {}
         self.fitted_accounts = train_accounts | calibration_accounts
-        self.models.fit([item.vector for item in _extract(training) if item])
+        self.models.fit([item.vector for item in _extract(training) if item], forest_only=forest_only)
         features = _extract(calibration)
         raw = self.models.evidence([item.vector for item in features if item])
         if not raw["forest"]:
             raise ValueError("No scorable calibration events")
         self.reference = {key: sorted(values) for key, values in raw.items()}
-        peaks = {method: defaultdict(float) for method in METHODS}
+        self.methods = tuple(m for m in METHODS if not forest_only or "lof" not in m)
+        peaks = {method: defaultdict(float) for method in self.methods}
         for event, strengths in zip(calibration, self._strengths(features, raw), strict=True):
             day = _day(event)
-            for method in METHODS:
+            for method in self.methods:
                 peaks[method][day] = max(peaks[method][day], strengths.get(method, 0))
         for method, days in peaks.items():
             self.limits[method] = cutoff(list(days.values()), per_thousand)
@@ -110,8 +111,14 @@ class ReviewExperiment:
         if any(e.account_id in self.fitted_accounts for e in events):
             raise ValueError("Replay overlaps model fitting or calibration accounts")
         features = _extract(events)
+        return self.score_evidence(features)
+
+    def score_evidence(self, features: list[Evidence | None]) -> dict[str, list[Decision]]:
+        """Apply the same calibration to a batch or one streaming observation."""
+        if not self.limits:
+            raise RuntimeError("Fit and calibrate before scoring")
         raw = self.models.evidence([item.vector for item in features if item])
-        results = {m: [] for m in METHODS}
+        results = {m: [] for m in self.methods}
         for item, values in zip(features, self._strengths(features, raw), strict=True):
             for method, decisions in results.items():
                 if not item:

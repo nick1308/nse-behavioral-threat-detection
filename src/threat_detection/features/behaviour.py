@@ -23,6 +23,18 @@ class Evidence:
     detail: str
     context: str
     degraded_service: bool = False
+    requests: int = 0
+    fast: int = 0
+    limited: bool = False
+    matched: int = 0
+    precise: bool = False
+    fresh: bool = False
+    rare: bool = False
+    method: str | None = None
+    ratio: float = 0
+    value: float = 0
+    remote_hour: bool = False
+    rapid_cycle: bool = False
 
 
 @dataclass
@@ -71,7 +83,8 @@ class BehaviourHistory:
                 prior = state.hours.total()
                 rare = prior >= 2 and state.hours[at.hour] / prior < 0.1
                 fresh = bool(event.device_id and state.devices and event.device_id not in state.devices)
-                state.logins[session] = (at, event.device_id, fresh, rare, event.auth_method)
+                remote = prior >= 3 and all(2 <= abs(at.hour - h) <= 22 for h in state.hours)
+                state.logins[session] = (at, event.device_id, fresh, rare, event.auth_method, remote)
                 if event.device_id:
                     state.devices.add(event.device_id)
                 state.hours[at.hour] += 1
@@ -117,10 +130,11 @@ class BehaviourHistory:
         else:
             detail = f"INR {value:,.2f} order with insufficient history"
         login = state.logins.get(event.session_id)
-        fresh = rare = mfa = False
+        fresh = rare = mfa = remote = False
+        method = None
         context = "No matching recent login"
         if login and at - login[0] <= timedelta(minutes=5) and login[1] == event.device_id:
-            _, device, fresh, rare, method = login
+            _, device, fresh, rare, method, remote = login
             mfa = method == "mfa"
             device_info = ("Unseen device" if fresh else "No established device change") if device else "Device unknown"
             context = f"{device_info}, {'rare' if rare else 'no unusual'} login hour, {method or 'unknown'} authentication"
@@ -134,7 +148,9 @@ class BehaviourHistory:
             correlated *= 0.5
         vector = (1, 0, 0, log1p(ratio), log1p(deviation), log1p(drift),
                   float(fresh), float(rare), float(mfa), 0, 0, 0, 0, 0, 0, 0)
-        return Evidence("ORDER", vector, strength, correlated, "account_takeover", detail, context)
+        return Evidence("ORDER", vector, strength, correlated, "account_takeover", detail, context,
+                        limited=count < 3, fresh=fresh, rare=rare, method=method,
+                        ratio=ratio, value=value, remote_hour=remote)
 
 
 def _requests(state, event, at):
@@ -173,7 +189,8 @@ def _requests(state, event, at):
     context = f"{failures} server errors, {endpoint}{identity}"
     if degraded:
         context += ". Possible retries during service disruption"
-    return Evidence("API_REQUEST", vector, strength, correlated, "api_abuse", detail, context, degraded)
+    return Evidence("API_REQUEST", vector, strength, correlated, "api_abuse", detail, context,
+                    degraded_service=degraded, requests=count, fast=fast, limited=reference is None)
 
 
 def _fine(timestamp):
@@ -203,4 +220,6 @@ def _cancel(state, event, at):
     detail = f"{count} matched cancellations in 60s in this session"
     timing = f"Delay standard deviation {spread:.1f} ms" if precise else "Timing regularity unavailable"
     context = f"{timing}. Automation permission unknown"
-    return Evidence("CANCEL_ORDER", vector, strength, correlated, "automated_trading", detail, context)
+    return Evidence("CANCEL_ORDER", vector, strength, correlated, "automated_trading", detail, context,
+                    matched=count, precise=precise,
+                    rapid_cycle=count >= 4 and (at - window[-4][0]).total_seconds() <= 20)

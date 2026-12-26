@@ -25,7 +25,7 @@ class NoveltyModels:
     def __init__(self) -> None:
         self._models = {}
 
-    def fit(self, rows: list[tuple[float, ...]]) -> None:
+    def fit(self, rows: list[tuple[float, ...]], *, forest_only: bool = False) -> None:
         """Learn both reference distributions and the scaler from training rows only."""
         training = check_array(rows, dtype=float, ensure_min_samples=2)
         sample = training
@@ -34,6 +34,9 @@ class NoveltyModels:
             sample = training[indices]
 
         forest = IsolationForest(n_estimators=200, random_state=42, n_jobs=1)
+        if forest_only:
+            self._models = {"forest": forest.fit(training)}
+            return
         local = make_pipeline(
             StandardScaler(),
             LocalOutlierFactor(

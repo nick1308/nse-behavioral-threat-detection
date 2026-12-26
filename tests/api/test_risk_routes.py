@@ -135,3 +135,51 @@ def test_replacement_needs_confirmed_login_and_order_in_same_window(workspace):
     assert confirmed["confirmation"] == "replacement-test"
     oversized = client.post("/v2/score", json=dict(event(10802, order_value=4000), device_id="new")).json()
     assert oversized["review"] and oversized["confirmation"] is None
+
+
+def test_investigation_views_cover_full_workspace_and_reject_replaced_demos(workspace):
+    empty = client.get("/v2/overview").json()
+    assert empty["days"] == [] and empty["patterns"] == {}
+    client.post("/v2/demo/replay").raise_for_status()
+    view = client.get("/v2/overview?demo=true").json()
+    params = {"demo": True, "generation": view["generation"]}
+    assert view["events"] == sum(day["events"] for day in view["days"])
+    assert view["alerts"] == sum(view["patterns"].values()) == sum(day["alerts"] for day in view["days"])
+    assert view["cases"] == view["pending_cases"]
+    queue = client.get("/v2/cases", params=dict(params, limit=1, status="pending")).json()
+    case, = queue["cases"]
+    assert queue["total"] == view["cases"] > 1
+    account = case["account"]
+    assert client.get("/v2/cases", params=dict(params, search=account.lower(),
+                      pattern=case["peak_record"]["pattern"])).json()["cases"][0] == case
+    assert client.get("/v2/accounts", params=dict(params, search="%")).json()["total"] == 0
+    assert client.get("/v2/accounts", params=dict(params, pending=True)).json()["total"] == view["pending_accounts"]
+    day = client.get("/v2/events", params=dict(params, account=account, day=case["day"], alerts=True)).json()
+    assert day["total"] == case["alerts"]
+    assert all(e["case_id"] == case["id"] for e in day["events"])
+    entire = client.get("/v2/events", params=dict(params, limit=1, offset=view["events"]-1)).json()
+    assert len(entire["events"]) == 1 and entire["total"] == view["events"]
+    path = f"/v2/cases/{case['id']}"
+    action = {"revision": case["revision"], "status": "resolved", "note": "Checked"}
+    client.patch(path, params=params, json=action).raise_for_status()
+    client.post("/v2/demo/replay?if_empty=true").raise_for_status()
+    assert client.get("/v2/overview?demo=true").json()["pending_cases"] == view["cases"] - 1
+    assert client.get(path, params=params).json()["status"] == "resolved"
+    client.post("/v2/demo/replay").raise_for_status()
+    assert client.patch(path, params=params, json=action).status_code == 409
+    assert client.get("/v2/cases", params=params).status_code == 409
+    assert client.get(path+"?demo=true").json()["status"] == "open"
+    # Model preparation is process-wide. The two stores remain separate.
+    assert client.get("/v2/overview").json() == {**empty, "model_ready": True}
+
+
+def test_submitted_activity_updates_and_uses_indian_dates(workspace):
+    assert client.get("/v2/overview").json()["events"] == 0
+    for i in range(20):
+        client.post("/v2/score", json=event(66600+i, "API_REQUEST", client_id="C")).raise_for_status()
+    overview = client.get("/v2/overview").json()
+    assert overview["days"] == [dict(day="2026-01-02", events=20, accounts=1, alerts=overview["alerts"])]
+    assert overview["alerts"] > 0
+    assert client.get("/v2/events?alerts=true").json()["total"] == overview["alerts"]
+    assert client.get("/v2/events?limit=501").status_code == 422
+    assert client.get("/v2/cases?pattern=unknown").status_code == 422

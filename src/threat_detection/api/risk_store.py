@@ -43,6 +43,7 @@ class RiskStore:
         self.max_events = max_events
         self.max_cases = max_cases
         self.lock = RLock()
+        self._activity_cache = None
         self.db = sqlite3.connect(path, timeout=20, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
@@ -69,6 +70,7 @@ class RiskStore:
                 id INTEGER PRIMARY KEY, case_id INTEGER, status TEXT, note TEXT,
                 at TEXT, revision INTEGER, UNIQUE(case_id, revision)
             );
+            CREATE INDEX IF NOT EXISTS risk_case_account ON risk_cases(account, status);
         """)
 
     def close(self):
@@ -253,22 +255,86 @@ class RiskStore:
                 "SELECT status,note,at,revision FROM risk_actions WHERE case_id=? ORDER BY id", (case_id,))]
             return item
 
+    def _page(self, query, args, ordering, limit, offset):
+        # Query and ordering are internal constants. All user values are bound.
+        with self.lock, self.db:
+            self.db.execute("BEGIN")
+            total = self.db.execute(f"SELECT count(*) FROM ({query})", args).fetchone()[0]
+            rows = self.db.execute(f"{query} ORDER BY {ordering} LIMIT ? OFFSET ?",
+                                   (*args, limit, offset)).fetchall()
+            return total, rows
+
+    def case_page(self, status=None, limit=100, offset=0, *, search="", pattern=None,
+                  account=None, newest=False):
+        query = """
+            SELECT * FROM risk_cases
+            WHERE (? IS NULL OR status=? OR
+                   (?='pending' AND status IN ('open','investigating','escalated')))
+            AND (? IS NULL OR json_extract(peak_record, '$.pattern')=?)
+            AND (? IS NULL OR account=?)
+            AND (instr(lower(account),lower(?)) OR CAST(id AS TEXT)=?)
+        """
+        order = "last_at DESC, id DESC" if newest else "peak DESC, first_at, account"
+        total, rows = self._page(query, (status, status, status, pattern, pattern, account,
+                                         account, search, search), order, limit, offset)
+        return {"total": total, "cases": [self._case_record(r) for r in rows]}
+
     def cases(self, status=None, limit=100, offset=0):
-        with self.lock:
-            return [self._case_record(r) for r in self.db.execute(
-                "SELECT * FROM risk_cases WHERE (? IS NULL OR status=?) "
-                "ORDER BY peak DESC, first_at, account LIMIT ? OFFSET ?", (status, status, limit, offset))]
+        return self.case_page(status, limit, offset)["cases"]
+
+    def account_page(self, limit=100, offset=0, *, search="", pending=False):
+        query = """
+            SELECT a.account, a.last_at, a.event_count, a.last_score,
+                   COUNT(c.id) AS pending_cases, COALESCE(MAX(c.peak),0) AS priority
+            FROM risk_accounts a LEFT JOIN risk_cases c ON a.account=c.account
+            AND c.status IN ('open','investigating','escalated')
+            WHERE instr(lower(a.account), lower(?))
+            GROUP BY a.account HAVING ?=0 OR COUNT(c.id)>0
+        """
+        total, rows = self._page(query, (search, pending), "priority DESC, a.last_at DESC, a.account",
+                                 limit, offset)
+        return {"total": total, "accounts": [dict(r) for r in rows]}
 
     def accounts(self, limit=100, offset=0):
-        with self.lock:
-            return [dict(r) for r in self.db.execute("""
-                SELECT a.account, a.last_at, a.event_count, a.last_score,
-                       COUNT(c.id) AS pending_cases, COALESCE(MAX(c.peak),0) AS priority
-                FROM risk_accounts a LEFT JOIN risk_cases c ON a.account=c.account
-                AND c.status IN ('open','investigating','escalated')
-                GROUP BY a.account ORDER BY priority DESC, a.last_at DESC, a.account
-                LIMIT ? OFFSET ?
-                """, (limit, offset))]
+        return self.account_page(limit, offset)["accounts"]
+
+    def event_page(self, limit, offset, *, account=None, search="", day=None, alerts=False):
+        clauses, args = [], []
+        for key, text in ((account, "account=?"), (day, "substr(at,1,10)=?"),
+                          (search or None, "instr(lower(account),lower(?))")):
+            if key is not None:
+                clauses.append(text)
+                args.append(key)
+        if alerts:
+            clauses.append("json_extract(result,'$.review')=1")
+        query = "SELECT result FROM risk_events"
+        if clauses:
+            query += " WHERE " + " AND ".join(clauses)
+        total, rows = self._page(query, args, "seq DESC", limit, offset)
+        return {"total": total, "events": [json.loads(r[0]) for r in rows]}
+
+    def overview(self):
+        """Read one snapshot. Event rows are immutable, case statuses are not."""
+        with self.lock, self.db:
+            self.db.execute("BEGIN")
+            totals = self.summary()
+            pending = self.db.execute(
+                "SELECT COUNT(*) FROM risk_cases WHERE status IN ('open','investigating','escalated')"
+            ).fetchone()[0]
+            if self._activity_cache is None or self._activity_cache[0] != totals["events"]:
+                days = [dict(r) for r in self.db.execute("""
+                    SELECT substr(at,1,10) AS day, COUNT(*) AS events,
+                           COUNT(DISTINCT account) AS accounts,
+                           SUM(json_extract(result,'$.review')) AS alerts
+                    FROM risk_events GROUP BY day ORDER BY day
+                """)]
+                patterns = dict(self.db.execute("""
+                    SELECT json_extract(result,'$.pattern'), COUNT(*) FROM risk_events
+                    WHERE json_extract(result,'$.review')=1 GROUP BY 1
+                """))
+                self._activity_cache = totals["events"], days, patterns
+            _, days, patterns = self._activity_cache
+            return {**totals, "pending_cases": pending, "days": days, "patterns": patterns}
 
     def timeline(self, account, limit=100, offset=0):
         with self.lock:

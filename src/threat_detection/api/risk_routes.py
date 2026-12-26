@@ -5,6 +5,7 @@ import hmac
 import os
 from threading import Lock, RLock
 from typing import Literal
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
@@ -33,6 +34,7 @@ class Workspace:
         self.demo_lock = RLock()
         self.replay_lock = Lock()
         self.preset = None
+        self.generation = uuid4().hex
         self.ready = False
 
     def model(self):
@@ -41,17 +43,22 @@ class Workspace:
         return model
 
     @contextmanager
-    def read(self, demo):
+    def read(self, demo, generation=None):
         if demo:
             with self.demo_lock:
+                if generation is not None and generation != self.generation:
+                    raise Conflict("Demo replaced. Refresh and select the case again")
                 yield self.demo
         else:
             yield self.store
 
-    def replay(self, preset):
+    def replay(self, preset, *, if_empty=False, generation=None):
         if not self.replay_lock.acquire(blocking=False):
             raise Conflict("A demo is already running")
         try:
+            with self.read(True, generation) as current:
+                if if_empty and self.preset is not None:
+                    return {"preset": self.preset, "policy": POLICY, "model": MODEL, **current.summary()}
             model = self.model()
             fresh = RiskStore(":memory:")
             try:
@@ -71,6 +78,7 @@ class Workspace:
                 self.demo.close()
                 self.demo = fresh
                 self.preset = preset
+                self.generation = uuid4().hex
             return {"preset": preset, "policy": POLICY, "model": MODEL, **summary}
         finally:
             self.replay_lock.release()
@@ -126,6 +134,14 @@ def risk_router(normalize_source):
             return {"workspace": "demo" if demo else "submitted", "preset": w.preset if demo else None,
                     "policy": POLICY, "model": MODEL, "model_ready": w.ready, **store.summary()}
 
+    @router.get("/overview")
+    def overview(demo: bool = False):
+        w = workspace()
+        with w.read(demo) as store:
+            return {"workspace": "demo" if demo else "submitted", "preset": w.preset if demo else None,
+                    "generation": w.generation if demo else None, "model_ready": w.ready,
+                    "model": MODEL, "policy": POLICY, **store.overview()}
+
     @router.post("/model/prepare")
     def prepare():
         model = workspace().model()
@@ -144,15 +160,25 @@ def risk_router(normalize_source):
         return score(normalize_source(source_event, authorization))
 
     @router.post("/demo/replay")
-    def replay(preset: Literal["development", "demo", "stress"] = "development"):
+    def replay(preset: Literal["development", "demo", "stress"] = "development",
+               if_empty: bool = False, generation: str | None = None):
         with _errors():
-            return workspace().replay(preset)
+            return workspace().replay(preset, if_empty=if_empty, generation=generation)
 
     @router.get("/accounts")
     def accounts(demo: bool = False, limit: int = Query(100, ge=1, le=500),
-                 offset: int = Query(0, ge=0)):
-        with workspace().read(demo) as store:
-            return {"accounts": store.accounts(limit, offset)}
+                 offset: int = Query(0, ge=0), search: str = Query("", max_length=256),
+                 pending: bool = False, generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
+            return store.account_page(limit, offset, search=search, pending=pending)
+
+    @router.get("/events")
+    def events(demo: bool = False, limit: int = Query(100, ge=1, le=500),
+               offset: int = Query(0, ge=0), account: str | None = None,
+               search: str = Query("", max_length=256), day: str | None = None,
+               alerts: bool = False, generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
+            return store.event_page(limit, offset, account=account, search=search, day=day, alerts=alerts)
 
     @router.get("/accounts/{account_id}/events")
     def timeline(account_id: str, demo: bool = False, limit: int = Query(100, ge=1, le=500),
@@ -161,19 +187,23 @@ def risk_router(normalize_source):
             return {"events": store.timeline(account_id, limit, offset)}
 
     @router.get("/cases")
-    def cases(status: Literal["open", "investigating", "legitimate", "escalated", "resolved"] | None = None,
-              demo: bool = False, limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)):
-        with workspace().read(demo) as store:
-            return {"cases": store.cases(status, limit, offset)}
+    def cases(status: Literal["open", "investigating", "legitimate", "escalated", "resolved", "pending"] | None = None,
+              demo: bool = False, limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
+              search: str = Query("", max_length=256), account: str | None = None,
+              pattern: Literal["account_takeover", "api_abuse", "automated_trading"] | None = None,
+              newest: bool = False, generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
+            return store.case_page(status, limit, offset, search=search, pattern=pattern,
+                                   account=account, newest=newest)
 
     @router.get("/cases/{case_id}")
-    def case(case_id: int, demo: bool = False):
-        with _errors(), workspace().read(demo) as store:
+    def case(case_id: int, demo: bool = False, generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
             return store.case(case_id)
 
     @router.patch("/cases/{case_id}")
-    def update(case_id: int, action: CaseUpdate, demo: bool = False):
-        with _errors(), workspace().read(demo) as store:
+    def update(case_id: int, action: CaseUpdate, demo: bool = False, generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
             return store.update(case_id, action.status, action.note, action.revision)
 
     return router

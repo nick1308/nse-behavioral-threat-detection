@@ -189,3 +189,27 @@ def test_submitted_activity_updates_and_uses_indian_dates(workspace):
     assert client.get("/v2/events?alerts=true").json()["total"] == overview["alerts"]
     assert client.get("/v2/events?limit=501").status_code == 422
     assert client.get("/v2/cases?pattern=unknown").status_code == 422
+
+
+def test_batch_reorders_one_window_and_rejects_late_batches_atomically(workspace):
+    path = "/v2/score/batch"
+    rows = [event(i, "API_REQUEST") for i in (3, 1, 2, 1)]
+    results = client.post(path, json=rows).json()
+    assert [r["event_id"] for r in results] == ["3", "1", "2", "1"]
+    assert "3 requests" in results[0]["explanation"]
+    assert [r["duplicate"] for r in results] == [False, False, False, True]
+    assert all(r["duplicate"] for r in client.post(path, json=rows).json())
+    assert client.post(path, json=[event(4), event(0)]).status_code == 409
+    assert client.post(path, json=[event(4), event(4, price=2)]).status_code == 409
+    for invalid in ([], [event()] * 513, [event(4), event(5, is_attack=True)]):
+        assert client.post(path, json=invalid).status_code == 422
+    assert workspace.store.summary()["events"] == 3
+
+
+def test_batch_requires_configured_key_and_preserves_tie_order(workspace, monkeypatch):
+    monkeypatch.setenv("THREAT_DETECTION_API_KEY", "fixture")
+    path = "/v2/score/batch"
+    rows = [event(1, "API_REQUEST"), dict(event(1, "API_REQUEST"), event_id="second")]
+    assert client.post(path, json=rows).status_code == 401
+    result = client.post(path, json=rows, headers={"Authorization": "Bearer fixture"}).json()
+    assert "2 requests" in result[1]["explanation"]

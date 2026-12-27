@@ -683,12 +683,13 @@ dialog.addEventListener('submit',async e=>{
 });
 let checking=false;
 setInterval(async()=>{
-  if(checking||loading||busy||dialog.open||document.hidden||!snapshot||!$('message').hidden)return;
+  if(checking||loading||busy||dialog.open||document.hidden||!snapshot)return;
   checking=true;
   const old=snapshot;
   try {
     const latest=await api('summary',{demo});
-    if(old===snapshot&&!dialog.open&&!busy&&revision(latest)!==revision(old))await reload();
+    if(old===snapshot&&!dialog.open&&!busy&&
+       (revision(latest)!==revision(old)||!$('message').hidden))await reload();
   }catch(error){if(old===snapshot&&!dialog.open)problem(error);}
   finally{checking=false;}
 },2000);

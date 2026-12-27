@@ -1,10 +1,11 @@
 """Phase 5 account investigation API. Existing dashboard routes remain compatible."""
 
 from contextlib import contextmanager
+from datetime import datetime
 import hmac
 import os
 from threading import Lock, RLock
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -161,6 +162,17 @@ def risk_router(normalize_source):
     @router.post("/score/source")
     def mapped(source_event: dict, authorization: str | None = Header(default=None)):
         return score(normalize_source(source_event, authorization))
+
+    @router.post("/score/batch")
+    def score_batch(events: Annotated[list[NormalizedEvent], Field(min_length=1, max_length=512)]):
+        """Order one arrival window atomically. Return decisions in caller order."""
+        w = workspace()
+        with _errors():
+            positions = sorted(range(len(events)), key=lambda i: datetime.fromisoformat(events[i].timestamp))
+            ordered = [events[i] for i in positions]
+            decisions = w.store.submit(ordered, w.model(), w.confirmations)
+            by_position = dict(zip(positions, decisions, strict=True))
+            return [by_position[i] for i in range(len(events))]
 
     @router.post("/demo/replay")
     def replay(preset: Literal["development", "demo", "stress"] = "development",

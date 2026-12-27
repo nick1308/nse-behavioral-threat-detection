@@ -10,6 +10,8 @@ This counts phases. It does not estimate production readiness or remaining hours
 
 The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. [Phase 9](docs/PHASE9.md) covers external market data, 80/96 scripted incident hits, 46/96 legitimate lookalikes flagged, delayed feeds and backup recovery. The independent teammate fixtures are still pending.
 
+The [March follow-up](docs/PHASE9_FOLLOWUP.md) recovered 15 additional incident scenarios while flagging nine more legitimate controls. The challenger remains offline. Docker now supports optional, operator-supplied approvals.
+
 The [dashboard walkthrough](docs/PHASE6.md) shows how to inspect risk,
 trace the model contribution, review account history and record decisions.
 [Phase 7](docs/PHASE7.md) verified 66,360 submitted events across 500 simulated accounts, two Chrome sessions, restart recovery, retries and capacity rejection. Independent validation remains open.
@@ -33,7 +35,7 @@ older regression tests and the combined stress case separately.
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **207 tests** with one Starlette dependency warning.
+- The local suite passed **222 tests** with one Starlette dependency warning.
   [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52110577796)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
 - The earlier warm single-account HTTP run measured 48.17 ms p95. A

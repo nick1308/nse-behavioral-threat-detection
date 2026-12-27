@@ -23,6 +23,8 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+The [March challenge and operator guide](docs/PHASE9_FOLLOWUP.md) explains why review-5.1 remains active, how the alternative affected legitimate users and how to test optional scoped approval records.
+
 The [Phase 9 external challenge](docs/PHASE9.md) combines NSE price references with scripted account activity and separately tests Nasdaq cancellation timing. The 80/96 incident hits and 46/96 legitimate lookalikes flagged apply only to the designed scenarios. The report also covers delayed input and recovery from a backup.
 
 The `/v2` backend

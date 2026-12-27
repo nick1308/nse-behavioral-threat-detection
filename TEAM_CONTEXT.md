@@ -71,7 +71,7 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | Phase 4 detection experiments | Forest-assisted candidate selected for backend validation | [Results and limitations](docs/PHASE4.md) |
 | Phase 5 risk backend | Ranked accounts, cases and persistent features. 49/50 new simulated incidents found, 44 false investigations, 35/50 controls flagged | [Evidence and reproduction](docs/PHASE5.md) |
 | Phase 6 dashboard | v2 charts, cases, evidence trace, timelines, notes, submission, export, filters and browser checks | [Panel demo and tests](docs/PHASE6.md) |
-| **Test suite** | **207 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-27 |
+| **Test suite** | **222 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-27 |
 
 Run it yourself: `uvicorn threat_detection.api.main:app --app-dir src --reload`, then
 POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/v2/score`, use the
@@ -84,7 +84,7 @@ boundary and limitations.
 
 ## Phase 9 validation
 
-The [external challenge](docs/PHASE9.md) used real NSE reference prices and a separate Nasdaq timing check. It flagged 80/96 scripted incidents and 46/96 legitimate lookalikes. Teammate blind scenarios remain pending. Preserve the frozen policy for that evaluation.
+The [external challenge](docs/PHASE9.md) used real NSE reference prices and a separate Nasdaq timing check. It flagged 80/96 scripted incidents and 46/96 legitimate lookalikes. Teammate blind scenarios remain pending. Preserve the frozen policy for that evaluation. The [March follow-up](docs/PHASE9_FOLLOWUP.md) found 15 extra hits and nine extra false alarms. The alternative stays offline. Keep March separate from new blind fixtures.
 
 ## Current gaps and next work
 

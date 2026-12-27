@@ -5,6 +5,8 @@ scripted incidents and flagged 46 of 96 matched legitimate scenarios.
 An analyst needs broker context to distinguish authorised activity.
 Do not auto-block orders from these scores.
 
+See the [follow-up evaluation](PHASE9_FOLLOWUP.md) for the short-burst candidate, permission risks and March results.
+
 ## What is independent?
 
 The exchange observations come from external sources. The challenge code

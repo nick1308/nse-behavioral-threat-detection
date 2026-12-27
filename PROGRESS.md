@@ -5,8 +5,15 @@ Status checked on 2026-12-27. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 9 · external challenge run, blind study pending** `████████░░░░` 8 of 12 phases complete.
+**Phase 9 · session study complete, blind study pending** `████████░░░░` 8 of 12 phases complete.
 This counts phases. It does not estimate production readiness or remaining hours.
+
+The [May session study and panel demo](docs/SESSION_STUDY.md) compared
+360 matched pairs. The active policy flagged 67 scripted takeovers and
+63 legitimate sessions. Adding sequence evidence would flag 118 and 86.
+The increase in legitimate flags failed the acceptance test. The evidence
+is visible in the event log and has no effect on active scores or cases.
+The next milestone is the [independently authored challenge](CONTRIBUTING.md).
 
 The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. [Phase 9](docs/PHASE9.md) covers external market data, 80/96 scripted incident hits, 46/96 legitimate lookalikes flagged, delayed feeds and backup recovery. The independent teammate fixtures are still pending.
 
@@ -29,7 +36,7 @@ older regression tests and the combined stress case separately.
 |---|---|---|
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
 | Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
-| Analyst dashboard | v2 overview, three simulations, submitted data, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
+| Analyst dashboard | v2 overview, four simulations, submitted data, session evidence, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
 | Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Cross-window late data handling, provider integration, individual access controls and off-host recovery |
 
 ## Current backend
@@ -37,9 +44,12 @@ older regression tests and the combined stress case separately.
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **227 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52148630229)
+- The local suite passed **251 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52152104620)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
+- Chrome and Edge passed the new walkthrough. The separate 66,360-event
+  Chrome recovery run matched all stored decisions. The warmed session
+  walkthrough measured 33.60 ms p95 over 200 local HTTP requests.
 - The earlier warm single-account HTTP run measured 48.17 ms p95. A
   separate local browser test showed six 15-event bursts on screen in
   1.78–2.31 seconds across Chrome and Edge. The mixed-account batch measurements are separate.

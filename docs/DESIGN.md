@@ -2,6 +2,18 @@
 
 Real-Time Behavioral Threat Detection for Trading Systems — IDP
 
+## Phase 9 session evidence
+
+After ordering and deduplication, the risk store supplies each event, the
+observed login context and the order value to an account's
+`SessionHistory`. This runs alongside the existing behavioural features.
+The active model and policy receive the same feature inputs as before.
+SQLite persists open windows, up to 30 previous totals per account and
+the order's evidence atomically. Older checkpoints start with no window
+history. The event log filters the stored results. It never recalculates
+historical evidence using later events. See the
+[study, failure criteria and demo](SESSION_STUDY.md).
+
 ## Phase 6 dashboard
 
 [Sentinel](PHASE6.md) uses same-origin HTML, CSS, JavaScript and SVG.

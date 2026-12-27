@@ -3,6 +3,17 @@
 Real-Time Behavioral Threat Detection for Trading Systems — IDP, Aug–Feb/Mar
 Team: Ankit V, Tusya S, Vishal Basker · Guide: Dr. Karmel A
 
+## Phase 9 · Retain session evidence for investigation
+
+Several ordinary orders can collectively be unusual. We evaluated their
+combined value separately from their order relative to login and password
+changes. The [paired experiment](docs/SESSION_STUDY.md) found that adding
+identity context reduced false alarms compared with using the total alone.
+It still raised more legitimate flags than the current policy. We retained
+the explanation in the event log and left review-5.1 unchanged. Training
+a sequence model on these scripted labels would risk learning the rules
+we used to invent the scenarios. Independent cases remain the priority.
+
 ## Phase 6 update · Analyst dashboard
 
 The [dashboard](docs/PHASE6.md) uses the v2 backend. We kept one local

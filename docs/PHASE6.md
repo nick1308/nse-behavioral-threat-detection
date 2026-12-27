@@ -56,6 +56,13 @@ investigation history, including notes entered in other tabs.
 
 ![Evidence and contribution of Isolation Forest](sentinel-evidence.png)
 
+## Optional two-account comparison
+
+After the main walkthrough, run **Session comparison · 2 accounts**.
+The [Phase 9 panel guide](SESSION_STUDY.md) explains the purple evidence
+card, the two session filters and why the review queue stays empty.
+The comparison replaces the current simulation and its temporary notes.
+
 ## Engineering decisions
 
 | Panel question | Decision and trade-off |
@@ -90,7 +97,7 @@ $env:BROWSER_CHANNEL = "msedge"
   calibration, retries, rollback, restart, concurrency, case transitions,
   snapshot counts, day boundaries, filtering and demo replacement.
 - The browser tests exercise access prompts, navigation, chart controls,
-  all three replays, search, pagination, CSV, mobile widths, scoring details,
+  all four replays, search, pagination, CSV, mobile widths, scoring details,
   notes, history, stale saves, missing data, rejected labels, duplicate
   submissions, automatic refresh and request failure recovery. GitHub
   Actions runs Python tests, both JavaScript syntax checks and demo checks.

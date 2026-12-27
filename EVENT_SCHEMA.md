@@ -12,6 +12,25 @@ with price, quantity and value must be consistent. The service uses
 the order event ID to link cancellations in the same session. Operator
 confirmations are separate server configuration.
 
+## Optional session evidence in v2 responses
+
+An eligible order can return `session_evidence` as an output field.
+Supplying it in an input event is rejected. A successful `LOGIN` with
+a nonblank device ID establishes the comparison. Orders must match the
+account, session and device. A `PASSWORD_CHANGE` needs explicit success
+and the same device to qualify. Preserve timestamps and event order.
+An order with an unknown amount or missing device makes that window
+incomplete. Prior records are never backfilled.
+
+The evidence contains the version, seconds since login, prior window
+count, historical median and threshold in INR, submitted and qualifying
+order counts and values, identity context, and two experimental flags.
+With fewer than five prior windows, median and threshold are null.
+`GET /v2/events?session_filter=volume` selects unusual cumulative values.
+`session_filter=sequence` also requires the identity and ordering checks.
+`alerts=true` intersects either filter with the active review decision.
+See [the rule, examples and limits](docs/SESSION_STUDY.md).
+
 ## Core event fields
 
 | Field | Type | Notes |

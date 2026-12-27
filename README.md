@@ -23,6 +23,13 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+Try **Run simulation → Session comparison · 2 accounts** to see the
+[Phase 9 session study and panel demo](docs/SESSION_STUDY.md). Both accounts
+submit three ₹1,200 orders. Only one has the additional login evidence.
+The experimental signal is visible in the event log. It would have found
+51 more scripted takeovers and flagged 23 more legitimate sessions on the
+May challenge. Review-5.1 still controls the investigation queue.
+
 The [Isolation Forest study and panel walkthrough](docs/FOREST_STUDY.md) measures which reviews the model changes. In the dashboard, expand **How was this scored?** for a newly scored event to compare the same policy with and without the Forest boost.
 
 The [March challenge and operator guide](docs/PHASE9_FOLLOWUP.md) explains why review-5.1 remains active, how the alternative affected legitimate users and how to test optional scoped approval records.

@@ -25,6 +25,13 @@ completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
 
+- **Phase 9 session study** keeps review-5.1 active. The
+  [May comparison](docs/SESSION_STUDY.md) found extra alerts on legitimate
+  lookalikes. Show **Run simulation → Session comparison · 2 accounts**
+  to explain the experimental sequence. Treat May as a known test set.
+  The independent scenario task remains open. Anyone writing the blind
+  fixtures should follow [the team instructions](CONTRIBUTING.md) before
+  reading detector logic or trial outcomes.
 - **Phase 5 account monitoring** combines behavioural evidence with a bounded
   Isolation Forest increase. Read [the walkthrough](docs/PHASE5.md) for
   workload, the remaining miss, legitimate lookalikes and operational limits.

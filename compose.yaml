@@ -1,0 +1,17 @@
+services:
+  sentinel:
+    build: .
+    environment:
+      THREAT_DETECTION_API_KEY: ${THREAT_DETECTION_API_KEY:?Set a local access key before starting}
+    ports:
+      - "127.0.0.1:${SENTINEL_PORT:-8080}:8000"
+    volumes:
+      - history:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  history:

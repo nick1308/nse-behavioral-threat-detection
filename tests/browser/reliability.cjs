@@ -28,7 +28,7 @@ async function run() {
         await first.click('#decision');
         await first.locator('dialog').waitFor({state:'hidden'});
         await second.fill('#search',account);
-        await second.waitForFunction(()=>document.querySelector('#found').textContent==='1 results');
+        await second.waitForFunction(()=>document.querySelector('#found').textContent==='1 result');
         await second.locator('#rows tbody button').first().click();
         await second.waitForSelector('#timeline article');
         await second.keyboard.press('Escape');

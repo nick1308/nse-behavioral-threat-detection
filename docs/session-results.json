@@ -1,0 +1,1324 @@
+{
+  "depths": {
+    "12": {
+      "active": {
+        "control": {
+          "alerts": 54,
+          "earlier": 0,
+          "flagged": 24,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 59.5,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 74,
+          "earlier": 0,
+          "flagged": 27,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 53.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 54,
+      "pairs": 120,
+      "sequence": {
+        "control": {
+          "alerts": 74,
+          "earlier": 0,
+          "flagged": 30,
+          "gained": 6,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 64.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 124,
+          "earlier": 0,
+          "flagged": 50,
+          "gained": 23,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 91.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 147,
+          "earlier": 0,
+          "flagged": 61,
+          "gained": 37,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 136.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 165,
+          "earlier": 0,
+          "flagged": 64,
+          "gained": 37,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 107.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    },
+    "2": {
+      "active": {
+        "control": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 51,
+      "pairs": 120,
+      "sequence": {
+        "control": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 21,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 60.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    },
+    "6": {
+      "active": {
+        "control": {
+          "alerts": 38,
+          "earlier": 0,
+          "flagged": 18,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 77.5,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 46,
+          "earlier": 0,
+          "flagged": 19,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 78.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 39,
+      "pairs": 120,
+      "sequence": {
+        "control": {
+          "alerts": 93,
+          "earlier": 0,
+          "flagged": 35,
+          "gained": 17,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 144.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 137,
+          "earlier": 0,
+          "flagged": 47,
+          "gained": 28,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 146.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 176,
+          "earlier": 0,
+          "flagged": 64,
+          "gained": 46,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 154.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 182,
+          "earlier": 0,
+          "flagged": 64,
+          "gained": 45,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 152.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    }
+  },
+  "fixtures": "818804704807bf2b85c83b7ada0194ca62137bab9626ab47ebd0cf6b77797e75",
+  "groups": {
+    "account_change": {
+      "active": {
+        "control": {
+          "alerts": 28,
+          "earlier": 0,
+          "flagged": 14,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 67.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 27,
+          "earlier": 0,
+          "flagged": 14,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 67.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 26,
+      "pairs": 90,
+      "sequence": {
+        "control": {
+          "alerts": 69,
+          "earlier": 0,
+          "flagged": 29,
+          "gained": 15,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 118.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 105,
+          "earlier": 0,
+          "flagged": 45,
+          "gained": 31,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 144.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 105,
+          "earlier": 0,
+          "flagged": 45,
+          "gained": 31,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 144.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 105,
+          "earlier": 0,
+          "flagged": 45,
+          "gained": 31,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 144.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    },
+    "delayed": {
+      "active": {
+        "control": {
+          "alerts": 0,
+          "earlier": 0,
+          "flagged": 0,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": null,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 0,
+          "earlier": 0,
+          "flagged": 0,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": null,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 38,
+      "pairs": 90,
+      "sequence": {
+        "control": {
+          "alerts": 8,
+          "earlier": 0,
+          "flagged": 4,
+          "gained": 4,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 427.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 25,
+          "earlier": 0,
+          "flagged": 11,
+          "gained": 11,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 449.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 29,
+          "earlier": 0,
+          "flagged": 13,
+          "gained": 13,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 449.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 29,
+          "earlier": 0,
+          "flagged": 13,
+          "gained": 13,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 449.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    },
+    "device": {
+      "active": {
+        "control": {
+          "alerts": 84,
+          "earlier": 0,
+          "flagged": 38,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 72.5,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 113,
+          "earlier": 0,
+          "flagged": 42,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 70.5,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 42,
+      "pairs": 90,
+      "sequence": {
+        "control": {
+          "alerts": 110,
+          "earlier": 0,
+          "flagged": 42,
+          "gained": 4,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 75.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 151,
+          "earlier": 0,
+          "flagged": 51,
+          "gained": 9,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 77.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 145,
+          "earlier": 0,
+          "flagged": 51,
+          "gained": 13,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 80.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 169,
+          "earlier": 0,
+          "flagged": 54,
+          "gained": 12,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 78.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    },
+    "familiar": {
+      "active": {
+        "control": {
+          "alerts": 18,
+          "earlier": 0,
+          "flagged": 11,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 58.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 18,
+          "earlier": 0,
+          "flagged": 11,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 58.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "identical": 38,
+      "pairs": 90,
+      "sequence": {
+        "control": {
+          "alerts": 18,
+          "earlier": 0,
+          "flagged": 11,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 58.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 18,
+          "earlier": 0,
+          "flagged": 11,
+          "gained": 0,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 58.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      },
+      "volume": {
+        "control": {
+          "alerts": 82,
+          "earlier": 0,
+          "flagged": 37,
+          "gained": 26,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 131.0,
+          "median_saved_seconds": null
+        },
+        "incident": {
+          "alerts": 82,
+          "earlier": 0,
+          "flagged": 37,
+          "gained": 26,
+          "later": 0,
+          "lost": 0,
+          "median_delay_seconds": 131.0,
+          "median_saved_seconds": null
+        },
+        "prior_alerts": 0
+      }
+    }
+  },
+  "overall": {
+    "active": {
+      "control": {
+        "alerts": 130,
+        "earlier": 0,
+        "flagged": 63,
+        "gained": 0,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 67.0,
+        "median_saved_seconds": null
+      },
+      "incident": {
+        "alerts": 158,
+        "earlier": 0,
+        "flagged": 67,
+        "gained": 0,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 65.0,
+        "median_saved_seconds": null
+      },
+      "prior_alerts": 0
+    },
+    "identical": 144,
+    "pairs": 360,
+    "sequence": {
+      "control": {
+        "alerts": 205,
+        "earlier": 0,
+        "flagged": 86,
+        "gained": 23,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 79.5,
+        "median_saved_seconds": null
+      },
+      "incident": {
+        "alerts": 299,
+        "earlier": 0,
+        "flagged": 118,
+        "gained": 51,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 92.0,
+        "median_saved_seconds": null
+      },
+      "prior_alerts": 0
+    },
+    "volume": {
+      "control": {
+        "alerts": 361,
+        "earlier": 0,
+        "flagged": 146,
+        "gained": 83,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 129.0,
+        "median_saved_seconds": null
+      },
+      "incident": {
+        "alerts": 385,
+        "earlier": 0,
+        "flagged": 149,
+        "gained": 82,
+        "later": 0,
+        "lost": 0,
+        "median_delay_seconds": 115.0,
+        "median_saved_seconds": null
+      },
+      "prior_alerts": 0
+    }
+  },
+  "policy": "review-5.1",
+  "populations": {
+    "9601": {
+      "active": {
+        "active_days": 6818,
+        "alerts": 72,
+        "by_type": {
+          "account_takeover": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 8,
+        "correct_pattern_hits": 9,
+        "duplicates_suppressed": 54,
+        "event_fpr": 0.00024180507488400912,
+        "events": 66282,
+        "explanation_coverage": 1.0,
+        "false_accounts": 9,
+        "false_alerts": 16,
+        "false_reviews": 9,
+        "false_reviews_per_1000": 1.3200352009386918,
+        "hits": 9,
+        "incidents": 10,
+        "mean_delay_seconds": 59.85933333333334,
+        "precision_at_10": 0.5,
+        "review_precision": 0.5,
+        "reviews": 18,
+        "reviews_per_1000": 2.6400704018773835
+      },
+      "sequence": {
+        "active_days": 6818,
+        "alerts": 72,
+        "by_type": {
+          "account_takeover": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 8,
+        "correct_pattern_hits": 9,
+        "duplicates_suppressed": 54,
+        "event_fpr": 0.00024180507488400912,
+        "events": 66282,
+        "explanation_coverage": 1.0,
+        "false_accounts": 9,
+        "false_alerts": 16,
+        "false_reviews": 9,
+        "false_reviews_per_1000": 1.3200352009386918,
+        "hits": 9,
+        "incidents": 10,
+        "mean_delay_seconds": 59.85933333333334,
+        "precision_at_10": 0.5,
+        "review_precision": 0.5,
+        "reviews": 18,
+        "reviews_per_1000": 2.6400704018773835
+      },
+      "volume": {
+        "active_days": 6818,
+        "alerts": 86,
+        "by_type": {
+          "account_takeover": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 8,
+        "correct_pattern_hits": 9,
+        "duplicates_suppressed": 57,
+        "event_fpr": 0.0004533845154075171,
+        "events": 66282,
+        "explanation_coverage": 1.0,
+        "false_accounts": 19,
+        "false_alerts": 30,
+        "false_reviews": 20,
+        "false_reviews_per_1000": 2.933411557641537,
+        "hits": 9,
+        "incidents": 10,
+        "mean_delay_seconds": 59.85933333333334,
+        "precision_at_10": 0.5,
+        "review_precision": 0.3103448275862069,
+        "reviews": 29,
+        "reviews_per_1000": 4.253446758580229
+      }
+    },
+    "9602": {
+      "active": {
+        "active_days": 6707,
+        "alerts": 80,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 62,
+        "event_fpr": 0.00022397085392620908,
+        "events": 67093,
+        "explanation_coverage": 1.0,
+        "false_accounts": 8,
+        "false_alerts": 15,
+        "false_reviews": 8,
+        "false_reviews_per_1000": 1.1927836588638736,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 60.3328,
+        "precision_at_10": 0.7,
+        "review_precision": 0.5555555555555556,
+        "reviews": 18,
+        "reviews_per_1000": 2.6837632324437157
+      },
+      "sequence": {
+        "active_days": 6707,
+        "alerts": 80,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 62,
+        "event_fpr": 0.00022397085392620908,
+        "events": 67093,
+        "explanation_coverage": 1.0,
+        "false_accounts": 8,
+        "false_alerts": 15,
+        "false_reviews": 8,
+        "false_reviews_per_1000": 1.1927836588638736,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 60.3328,
+        "precision_at_10": 0.7,
+        "review_precision": 0.5555555555555556,
+        "reviews": 18,
+        "reviews_per_1000": 2.6837632324437157
+      },
+      "volume": {
+        "active_days": 6707,
+        "alerts": 105,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 71,
+        "event_fpr": 0.0005972556104698909,
+        "events": 67093,
+        "explanation_coverage": 1.0,
+        "false_accounts": 20,
+        "false_alerts": 40,
+        "false_reviews": 24,
+        "false_reviews_per_1000": 3.578350976591621,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 60.3328,
+        "precision_at_10": 0.7,
+        "review_precision": 0.29411764705882354,
+        "reviews": 34,
+        "reviews_per_1000": 5.069330550171463
+      }
+    },
+    "9603": {
+      "active": {
+        "active_days": 6772,
+        "alerts": 80,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 64,
+        "event_fpr": 0.0003223875097867637,
+        "events": 65256,
+        "explanation_coverage": 1.0,
+        "false_accounts": 6,
+        "false_alerts": 21,
+        "false_reviews": 6,
+        "false_reviews_per_1000": 0.8860011813349085,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 57.365300000000005,
+        "precision_at_10": 0.7,
+        "review_precision": 0.625,
+        "reviews": 16,
+        "reviews_per_1000": 2.362669816893089
+      },
+      "sequence": {
+        "active_days": 6772,
+        "alerts": 80,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 64,
+        "event_fpr": 0.0003223875097867637,
+        "events": 65256,
+        "explanation_coverage": 1.0,
+        "false_accounts": 6,
+        "false_alerts": 21,
+        "false_reviews": 6,
+        "false_reviews_per_1000": 0.8860011813349085,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 57.365300000000005,
+        "precision_at_10": 0.7,
+        "review_precision": 0.625,
+        "reviews": 16,
+        "reviews_per_1000": 2.362669816893089
+      },
+      "volume": {
+        "active_days": 6772,
+        "alerts": 114,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 74,
+        "event_fpr": 0.0008443482399177145,
+        "events": 65256,
+        "explanation_coverage": 1.0,
+        "false_accounts": 21,
+        "false_alerts": 55,
+        "false_reviews": 30,
+        "false_reviews_per_1000": 4.430005906674542,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 57.365300000000005,
+        "precision_at_10": 0.7,
+        "review_precision": 0.25,
+        "reviews": 40,
+        "reviews_per_1000": 5.906674542232723
+      }
+    },
+    "9604": {
+      "active": {
+        "active_days": 6742,
+        "alerts": 87,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 70,
+        "event_fpr": 0.0002000061540355088,
+        "events": 65132,
+        "explanation_coverage": 1.0,
+        "false_accounts": 7,
+        "false_alerts": 13,
+        "false_reviews": 7,
+        "false_reviews_per_1000": 1.0382675763868288,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 67.45270000000001,
+        "precision_at_10": 0.7,
+        "review_precision": 0.5882352941176471,
+        "reviews": 17,
+        "reviews_per_1000": 2.521506971225156
+      },
+      "sequence": {
+        "active_days": 6742,
+        "alerts": 87,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 70,
+        "event_fpr": 0.0002000061540355088,
+        "events": 65132,
+        "explanation_coverage": 1.0,
+        "false_accounts": 7,
+        "false_alerts": 13,
+        "false_reviews": 7,
+        "false_reviews_per_1000": 1.0382675763868288,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 67.45270000000001,
+        "precision_at_10": 0.7,
+        "review_precision": 0.5882352941176471,
+        "reviews": 17,
+        "reviews_per_1000": 2.521506971225156
+      },
+      "volume": {
+        "active_days": 6742,
+        "alerts": 96,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 7,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 71,
+        "event_fpr": 0.0003384719529831687,
+        "events": 65132,
+        "explanation_coverage": 1.0,
+        "false_accounts": 12,
+        "false_alerts": 22,
+        "false_reviews": 15,
+        "false_reviews_per_1000": 2.2248590922574905,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 67.45270000000001,
+        "precision_at_10": 0.7,
+        "review_precision": 0.4,
+        "reviews": 25,
+        "reviews_per_1000": 3.708098487095817
+      }
+    },
+    "9605": {
+      "active": {
+        "active_days": 6739,
+        "alerts": 87,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 70,
+        "event_fpr": 0.00026501215938143043,
+        "events": 64273,
+        "explanation_coverage": 1.0,
+        "false_accounts": 7,
+        "false_alerts": 17,
+        "false_reviews": 7,
+        "false_reviews_per_1000": 1.0387297818667458,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 49.9683,
+        "precision_at_10": 0.6,
+        "review_precision": 0.5882352941176471,
+        "reviews": 17,
+        "reviews_per_1000": 2.522629470247811
+      },
+      "sequence": {
+        "active_days": 6739,
+        "alerts": 87,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 70,
+        "event_fpr": 0.00026501215938143043,
+        "events": 64273,
+        "explanation_coverage": 1.0,
+        "false_accounts": 7,
+        "false_alerts": 17,
+        "false_reviews": 7,
+        "false_reviews_per_1000": 1.0387297818667458,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 49.9683,
+        "precision_at_10": 0.6,
+        "review_precision": 0.5882352941176471,
+        "reviews": 17,
+        "reviews_per_1000": 2.522629470247811
+      },
+      "volume": {
+        "active_days": 6739,
+        "alerts": 97,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          }
+        },
+        "controls": 10,
+        "controls_flagged": 6,
+        "correct_pattern_hits": 10,
+        "duplicates_suppressed": 74,
+        "event_fpr": 0.0004209016648999189,
+        "events": 64273,
+        "explanation_coverage": 1.0,
+        "false_accounts": 12,
+        "false_alerts": 27,
+        "false_reviews": 13,
+        "false_reviews_per_1000": 1.929069594895385,
+        "hits": 10,
+        "incidents": 10,
+        "mean_delay_seconds": 49.9683,
+        "precision_at_10": 0.6,
+        "review_precision": 0.43478260869565216,
+        "reviews": 23,
+        "reviews_per_1000": 3.4129692832764507
+      }
+    }
+  }
+}

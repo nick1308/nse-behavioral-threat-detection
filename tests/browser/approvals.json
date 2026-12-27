@@ -1,0 +1,12 @@
+[
+  {
+    "kind": "automation",
+    "reference": "test-only-approval",
+    "account_id": "desk-1",
+    "session_id": "desk",
+    "device_id": "test-device",
+    "valid_from": "2026-01-02T04:02:00Z",
+    "valid_until": "2026-01-02T04:03:00Z",
+    "max_cancels_per_minute": 4
+  }
+]

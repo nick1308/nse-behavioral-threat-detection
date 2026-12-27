@@ -20,9 +20,11 @@ def run():
     project = "sentinel-test-" + secrets.token_hex(8)
     env = dict(os.environ, SENTINEL_PORT=str(port), THREAT_DETECTION_API_KEY=key)
     root = Path(__file__).resolve().parents[2]
+    env["SENTINEL_APPROVAL_FILE"] = str(root/"tests/browser/approvals.json")
 
     def compose(*args):
-        subprocess.run(["docker", "compose", "-f", "compose.yaml", "-p", project, *args],
+        subprocess.run(["docker", "compose", "-f", "compose.yaml", "-f", "compose.approvals.yaml",
+                        "-p", project, *args],
                        env=env, cwd=root, check=True, timeout=600)
 
     def browser(mode):
@@ -90,6 +92,16 @@ def exercise(client, browser, compose):
         f"desk-{i}": 135 if i == 0 else 120 for i in range(500)}
     browser("recover")
     print("PASS volume recovery, late-window rejection and concurrent retries", summary["events"])
+    activity = []
+    for i in range(5):
+        order = dict(row(1, 121+2*i), event_type="ORDER", device_id="test-device", order_value=100)
+        cancel = dict(row(1, 122+2*i), event_type="CANCEL_ORDER", device_id="test-device",
+                      original_order_id=order["event_id"])
+        activity.extend([order, cancel])
+    decisions = send(activity)
+    assert decisions[7]["confirmation"] == "test-only-approval" and not decisions[7]["review"]
+    assert decisions[9]["confirmation"] is None and decisions[9]["review"]
+    print("PASS mounted approval and enforcement beyond its limit")
 
 
 if __name__ == "__main__":

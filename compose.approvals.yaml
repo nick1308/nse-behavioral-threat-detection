@@ -1,0 +1,12 @@
+# Explicit opt-in. No approval file is loaded by the default deployment.
+services:
+  sentinel:
+    environment:
+      THREAT_DETECTION_CONFIRMATIONS_FILE: /run/sentinel/approvals.json
+    volumes:
+      - type: bind
+        source: ${SENTINEL_APPROVAL_FILE:?Choose a reviewed local JSON file}
+        target: /run/sentinel/approvals.json
+        read_only: true
+        bind:
+          create_host_path: false

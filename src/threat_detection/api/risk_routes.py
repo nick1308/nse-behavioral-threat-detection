@@ -4,12 +4,13 @@ from contextlib import contextmanager
 from datetime import datetime
 import hmac
 import os
+from pathlib import Path
 from threading import Lock, RLock
 from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from threat_detection.api.risk_store import Capacity, Conflict, RiskStore
 from threat_detection.detection.risk import Confirmation, MODEL, POLICY, shared_model
@@ -91,15 +92,40 @@ _workspace = None
 _init = Lock()
 
 
+def load_confirmations():
+    """Read operator configuration once. Reject ambiguous or conflicting approvals."""
+    path = os.environ.get("THREAT_DETECTION_CONFIRMATIONS_FILE")
+    raw = os.environ.get("THREAT_DETECTION_CONFIRMATIONS")
+    try:
+        if path is not None:
+            if raw is not None or not path.strip():
+                raise ValueError("Choose one source")
+            with Path(path).open("rb") as stream:
+                raw = stream.read(1_048_577)
+            if len(raw) > 1_048_576:
+                raise ValueError("Approval file too large")
+            raw = raw.decode("utf-8-sig")
+        grants = TypeAdapter(tuple[Confirmation, ...]).validate_json("[]" if raw is None else raw)
+        references = set()
+        latest = {}
+        for grant in sorted(grants, key=lambda g: g.valid_from):
+            scope = (grant.account_id, grant.session_id, grant.device_id, grant.kind)
+            if grant.reference in references or not all(s.strip() for s in (*scope, grant.reference)):
+                raise ValueError("Invalid identity or duplicate reference")
+            if scope in latest and grant.valid_from < latest[scope]:
+                raise ValueError("Conflicting approval intervals")
+            references.add(grant.reference)
+            latest[scope] = grant.valid_until
+        return grants
+    except (OSError, ValueError):
+        raise HTTPException(503, "Invalid server confirmation configuration") from None
+
+
 def workspace():
     global _workspace
     with _init:
         if _workspace is None:
-            try:
-                confirmations = TypeAdapter(tuple[Confirmation, ...]).validate_json(
-                    os.environ.get("THREAT_DETECTION_CONFIRMATIONS", "[]"))
-            except ValidationError as exc:
-                raise HTTPException(503, "Invalid server confirmation configuration") from exc
+            confirmations = load_confirmations()
             path = os.environ.get("THREAT_DETECTION_DB_PATH", "data/events.sqlite3")
             _workspace = Workspace(path, confirmations)
         return _workspace

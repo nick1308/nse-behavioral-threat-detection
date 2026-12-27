@@ -16,6 +16,7 @@ import uvicorn
 
 
 def serve(port, database):
+    os.environ.pop("THREAT_DETECTION_CONFIRMATIONS_FILE", None)
     os.environ.update(THREAT_DETECTION_DB_PATH=database, THREAT_DETECTION_API_KEY="",
                       THREAT_DETECTION_FIELD_MAP="", THREAT_DETECTION_EVENT_TYPE_MAP="",
                       THREAT_DETECTION_CONFIRMATIONS="[]")

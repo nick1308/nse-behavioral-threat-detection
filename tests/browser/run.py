@@ -12,6 +12,7 @@ import uvicorn
 
 def main():
     with TemporaryDirectory(prefix="sentinel-browser-") as temp:
+        os.environ.pop("THREAT_DETECTION_CONFIRMATIONS_FILE", None)
         os.environ.update(THREAT_DETECTION_DB_PATH=str(Path(temp) / "test.sqlite3"),
                           THREAT_DETECTION_CONFIRMATIONS="[]",
                           THREAT_DETECTION_FIELD_MAP="", THREAT_DETECTION_EVENT_TYPE_MAP="",

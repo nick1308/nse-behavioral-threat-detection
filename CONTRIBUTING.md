@@ -1,6 +1,6 @@
 # Sentinel team handoff
 
-Phase 6 is complete. Our current work is independent validation before Phase 7.
+[Phase 7 reliability checks](docs/PHASE7.md) passed locally. Independent validation remains open.
 We can do this with public data and our own simulator. Each teammate owns one
 pull request. Tell the team your lane before starting. Nick reviews and merges.
 

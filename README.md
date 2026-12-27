@@ -17,7 +17,7 @@ After [setup](#setup), run the following command from the repository root.
 Open [Sentinel](http://127.0.0.1:8000/). The first visit prepares a
 500-account synthetic simulation. Select the highest-ranked case, inspect
 the timeline and scoring details, then record a decision. Read the
-[Phase 6 walkthrough and browser checks](docs/PHASE6.md).
+[Phase 6 walkthrough and browser checks](docs/PHASE6.md) and the [Phase 7 reliability report](docs/PHASE7.md) for batch submission, retry and restart tests.
 
 ![Sentinel dashboard with synthetic accounts](docs/sentinel-overview.png)
 

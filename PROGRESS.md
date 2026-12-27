@@ -1,17 +1,16 @@
 # Project status and finish plan
 
-Status checked on 2026-12-26. This is the living product-status page. Files in
+Status checked on 2026-12-27. This is the living product-status page. Files in
 `Claude outputs/` are historical Review II snapshots, not current product evidence.
 
 ## Progress at a glance
 
-**Phase 6 · analyst dashboard complete** `██████░░░░░░` 6 of 12 roadmap phases.
+**Phase 7 · local reliability checks passed** `███████░░░░░` 7 of 12 roadmap phases.
 This counts phases. It does not estimate production readiness or remaining hours.
 
 The [dashboard walkthrough](docs/PHASE6.md) shows how to inspect risk,
 trace the model contribution, review account history and record decisions.
-The next recommended check is a sustained mixed-account replay through the
-submitted workspace with concurrent readers and restart recovery.
+[Phase 7](docs/PHASE7.md) verified 66,360 submitted events across 500 simulated accounts, two Chrome sessions, restart recovery, retries and capacity rejection. Independent validation remains open.
 
 The [Phase 5 report and walkthrough](docs/PHASE5.md) compare the
 [Phase 4 model](docs/PHASE4.md) with the new policy on the same inputs.
@@ -25,19 +24,19 @@ older regression tests and the combined stress case separately.
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
 | Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
 | Analyst dashboard | v2 overview, three simulations, submitted data, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
-| Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Late data buffering, provider integration, access controls and deployment checks |
+| Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Cross-window late data handling, provider integration, access controls and deployment checks |
 
 ## Current backend
 
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **189 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/51949993099)
+- The local suite passed **191 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52104667917)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
 - The earlier warm single-account HTTP run measured 48.17 ms p95. A
   separate local browser test showed six 15-event bursts on screen in
-  1.78–2.31 seconds across Chrome and Edge. Sustained load remains open.
+  1.78–2.31 seconds across Chrome and Edge. The mixed-account batch measurements are separate.
 
 ## Historical reference and unversioned routes
 

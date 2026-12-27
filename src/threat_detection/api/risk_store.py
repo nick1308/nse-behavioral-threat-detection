@@ -143,11 +143,14 @@ class RiskStore:
             if history.last_at and datetime.fromisoformat(event.timestamp) < history.last_at:
                 raise Conflict("Late event rejected. Replay in chronological order")
             evidence = history.observe(event)
+            state = history.accounts[account]
+            session = state.sessions.observe(event, history.last_at, state.logins.get(event.session_id),
+                                             evidence.value if evidence else None)
             if event.event_type == "ORDER" and event.symbol and evidence:
                 changes[event.symbol, account] = evidence.value
             counts[account] += 1
             times[account] = history.last_at.isoformat()
-            pending[key] = (digest, event, evidence)
+            pending[key] = (digest, event, evidence, session)
             results.append(key)
         if not pending:
             return results
@@ -155,12 +158,14 @@ class RiskStore:
         decisions = model.score_evidence(features)["with_forest"]
         committed = {}
         last_scores = {}
-        for (key, (digest, event, evidence)), baseline in zip(pending.items(), decisions, strict=True):
+        for (key, (digest, event, evidence, session)), baseline in zip(pending.items(), decisions, strict=True):
             decision = assess(event, evidence, baseline, confirmations)
             at = datetime.fromisoformat(event.timestamp).astimezone(IST)
             record = dict(account_id=event.account_id, event_id=event.event_id,
                           event_type=event.event_type, timestamp=event.timestamp,
                           review=decision.review, **asdict(decision))
+            if session is not None:
+                record["session_evidence"] = session
             if baseline.trace is not None:
                 trace = baseline.trace
                 # Hold the cutoff and the operator context fixed, including policy overrides.

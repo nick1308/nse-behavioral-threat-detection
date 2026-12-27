@@ -5,11 +5,13 @@ from collections import Counter, deque
 from datetime import date, datetime
 
 from .behaviour import _Account, _Client
+from .session import SessionHistory
 
 
 def encode(state: _Account) -> str:
     data = {
         "version": 1,
+        "sessions": state.sessions.dump(),
         "orders": list(state.orders),
         "recent_value": state.recent_value,
         "devices": sorted(state.devices),
@@ -28,6 +30,7 @@ def decode(blob: str) -> _Account:
     if data["version"] != 1:
         raise ValueError("Unsupported behavioural checkpoint")
     state = _Account()
+    state.sessions = SessionHistory.load(data.get("sessions"))
     state.orders.extend(data["orders"])
     state.recent_value = data["recent_value"]
     state.devices.update(data["devices"])

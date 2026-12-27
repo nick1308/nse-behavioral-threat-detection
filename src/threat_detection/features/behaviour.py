@@ -7,6 +7,7 @@ from math import log1p
 from statistics import median, stdev
 
 from threat_detection.ingestion.schema import NormalizedEvent
+from threat_detection.features.session import SessionHistory
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -49,6 +50,7 @@ class _Client:
 
 @dataclass
 class _Account:
+    sessions: SessionHistory = field(default_factory=SessionHistory)
     orders: deque = field(default_factory=lambda: deque(maxlen=60))
     recent_value: float | None = None
     devices: set = field(default_factory=set)

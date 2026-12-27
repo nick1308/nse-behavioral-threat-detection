@@ -1,6 +1,6 @@
 # Sentinel team handoff
 
-[Phase 7 reliability checks](docs/PHASE7.md) passed locally. Independent validation remains open.
+[Phase 8 deployment checks](docs/PHASE8.md) passed locally. Independent validation remains open.
 We can do this with public data and our own simulator. Each teammate owns one
 pull request. Tell the team your lane before starting. Nick reviews and merges.
 

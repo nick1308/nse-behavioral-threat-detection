@@ -160,14 +160,10 @@ The analyst dashboard is at `http://localhost:8000/`.
 
 ## Run with Docker
 
-```powershell
-docker build -t threat-detection .
-docker run -p 8000:8000 -v threat-detection-data:/app/data threat-detection
-```
-
-The named volume is intended to retain file-backed SQLite data, including
-v2 submitted history and cases. The demo workspace is temporary.
-The container build and volume recovery still need verification.
+Use the [Phase 8 launch guide and test report](docs/PHASE8.md). The protected
+local package serves the dashboard and v2 API on loopback port 8080. It
+requires a generated access key. Submitted history survives container
+replacement using a named volume. Simulation data is temporary.
 
 ## Team
 

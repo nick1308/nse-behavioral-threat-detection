@@ -110,7 +110,7 @@ Glasser, J., & Lindauer, B. (2013). *Bridging the Gap: A Pragmatic Approach to G
 | Detection — baseline | Rolling z-score per account | Interpretable statistical baseline; see §4 |
 | Detection — ML | Isolation Forest comparison plus max-score ensemble | Forest standalone performance is weak in current benchmark; see §3 |
 | Frontend | Local analyst dashboard served by FastAPI | HTML/CSS/JavaScript avoids a separate build toolchain for the demo; this is implemented, while a polished production console remains future work |
-| Containerization | Docker files present; build unverified | Intended reproducibility; local engine was unavailable at last build attempt |
+| Containerization | [Docker Compose verified locally](docs/PHASE8.md) | One worker, loopback access and persistent volume for submitted history |
 
 **Engineering principle:** keep the system a modular monolith while completing the usable product. PostgreSQL, Redis, Kafka, and WebSockets remain optional until scale or push-update requirements justify them. The local dashboard is implemented for synthetic replay and normalized-event review; usability, persistence of behavioral state, and provider-specific integration remain unfinished product work.
 

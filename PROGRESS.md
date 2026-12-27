@@ -5,8 +5,10 @@ Status checked on 2026-12-27. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 7 · local reliability checks passed** `███████░░░░░` 7 of 12 roadmap phases.
+**Phase 8 · local integration and deployment verified** `████████░░░░` 8 of 12 roadmap phases.
 This counts phases. It does not estimate production readiness or remaining hours.
+
+The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. Next comes independent validation.
 
 The [dashboard walkthrough](docs/PHASE6.md) shows how to inspect risk,
 trace the model contribution, review account history and record decisions.
@@ -24,15 +26,15 @@ older regression tests and the combined stress case separately.
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
 | Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
 | Analyst dashboard | v2 overview, three simulations, submitted data, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
-| Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Cross-window late data handling, provider integration, access controls and deployment checks |
+| Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Cross-window late data handling, provider integration, individual access controls and off-host recovery |
 
 ## Current backend
 
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **191 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52104667917)
+- The local suite passed **198 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52109347018)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
 - The earlier warm single-account HTTP run measured 48.17 ms p95. A
   separate local browser test showed six 15-event bursts on screen in
@@ -50,7 +52,7 @@ older regression tests and the combined stress case separately.
   an explainable risk score, layer scores, and a z-score pattern guess.
 - Historical detector measurements in `docs/EVALUATION_BASELINE.md` use the
   original generator.
-- Docker packaging files exist. An image build remains unverified in this review.
+- [Phase 8](docs/PHASE8.md) verified Docker deployment, four synchronized senders, concurrent retries, an interrupted transaction and recovery after container replacement.
 - The former dashboard used the earlier synthetic stream and detector.
   The unversioned endpoints still work for comparison. Broker source records
   need a deployment-specific mapping. The optional `/score/source` endpoint
@@ -98,15 +100,13 @@ older regression tests and the combined stress case separately.
    independent data before making production claims.
 3. **Review the analyst experience.** Observe new users completing investigations,
    checking evidence and identifying legitimate lookalikes without coaching.
-4. **Make the workflow reliable.** Exercise concurrent ingestion, browser
-   refresh, restart and capacity handling together. The local checks cover
-   these components in smaller scenarios.
+4. **Make the workflow reliable.** Test asynchronous feeds, a full session under load and backup restoration.
 5. **Validate product behavior.** Verify representative normal and attack
    scenarios, review false alarms, and add independent attack variations.
    Curated lower-magnitude/timing variants now have a separate check, but still
    reuse the same three hand-designed behavior signals. Detector metrics support
    product decisions; algorithm comparison is not the project goal.
-6. **Package and demonstrate.** Verify a clean local setup and Docker build,
+6. **Package and demonstrate.** Rehearse on a clean teammate machine,
    document the run steps, prepare a scripted UI walkthrough, and refresh the
    report/review materials using verified product behavior. Preserve old review
    slides as history.

@@ -71,7 +71,7 @@ we've committed to revising once we have real measured numbers. If a guide asks 
 | Phase 4 detection experiments | Forest-assisted candidate selected for backend validation | [Results and limitations](docs/PHASE4.md) |
 | Phase 5 risk backend | Ranked accounts, cases and persistent features. 49/50 new simulated incidents found, 44 false investigations, 35/50 controls flagged | [Evidence and reproduction](docs/PHASE5.md) |
 | Phase 6 dashboard | v2 charts, cases, evidence trace, timelines, notes, submission, export, filters and browser checks | [Panel demo and tests](docs/PHASE6.md) |
-| **Test suite** | **191 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-27 |
+| **Test suite** | **198 passed, 1 dependency deprecation warning** | Verified locally on Windows with Python 3.13.14 on 2026-12-27 |
 
 Run it yourself: `uvicorn threat_detection.api.main:app --app-dir src --reload`, then
 POST an event (shape in `EVENT_SCHEMA.md`) to `http://localhost:8000/v2/score`, use the
@@ -92,7 +92,7 @@ boundary and limitations.
    independent attack patterns and broker-like data.
 2. **End-to-end timing.** The v2 warm HTTP check measured 48.17 ms p95 for
    100 sequential requests on one account. Six warm browser checks took
-   1.78–2.31 seconds. [Phase 7](docs/PHASE7.md) verified a single sender with two Chrome sessions and restart recovery over 66,360 synthetic events. Multi-writer load remains open.
+   1.78–2.31 seconds. [Phase 7](docs/PHASE7.md) verified a single sender with two Chrome sessions and restart recovery over 66,360 synthetic events. [Phase 8](docs/PHASE8.md) verified four synchronized HTTP producers sharing one SQLite writer, container replacement and interrupted writes. Independent feeds remain open.
 3. **Model lifecycle.** The original model fits at module import. The v2
    model fits on first use or `POST /v2/model/prepare` per process. Model
    persistence, retraining and a real account population remain open.

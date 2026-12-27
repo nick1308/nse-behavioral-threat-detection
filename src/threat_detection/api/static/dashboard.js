@@ -51,7 +51,8 @@ const views = {
   accounts:['Accounts','Accounts','Monitored accounts'],
   events:['Event log','Event log','Scored events']
 };
-const presets = {demo:'Standard · 500 accounts',development:'Quick · 50 accounts',stress:'Stress · 550 accounts'};
+const presets = {demo:'Standard · 500 accounts',development:'Quick · 50 accounts',stress:'Stress · 550 accounts',
+  session:'Session comparison · 2 accounts'};
 const tag = s => `<span class="tag ${esc(s)}">${statuses[s]}</span>`;
 const glyph = ([name,tone,tint,key]) => `<i class="glyph" style="--tone:${tone};--tint:${tint}">${svgIcon(key)}</i>`;
 const pair = (label,value) => `<div class="pair"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
@@ -170,7 +171,8 @@ function filtersUI() {
       +select('pattern','Risk pattern',{'':'All patterns',...patternNames})
       +select('newest','Case order',{'':'Highest risk',true:'Most recent'})
     : view==='accounts' ? select('pending','Account filter',{'':'All accounts',true:'Pending review'})
-    : select('alerts','Event filter',{'':'All events',true:'Alerts only'}));
+    : select('alerts','Event filter',{'':'All events',true:'Alerts only'})
+      +select('session_filter','Session evidence',{'':'Any session evidence',volume:'Unusual session total',sequence:'Session signal · experimental'}));
 }
 
 function line(values,w,h,top) {
@@ -278,6 +280,7 @@ function tableRow(row,index,k) {
     cells[2]=row.pending_cases?risk(row.priority):'<small>No pending case</small>';
     cells[3]=number(row.event_count);
   } else {
+    if(row.session_evidence?.volume_signal)cells[1]+=`<span class="session-label">${row.session_evidence.sequence_signal?'Session signal':'Unusual total'}</span>`;
     cells[2]=risk(row.risk_score);
     cells[3]=`<span class="state ${row.review?'warn':'quiet'}">${cells[3]}</span>`;
   }
@@ -290,7 +293,7 @@ function pager(total,start,size,prefix='') {
 }
 function renderRows(result) {
   const k=path(),total=result.total;
-  pageRows=result[k];$('found').textContent=view==='overview'?'':number(total)+' results';
+  pageRows=result[k];$('found').textContent=view==='overview'?'':number(total)+(total===1?' result':' results');
   $('pages').innerHTML='';
   if(!pageRows.length){
     const filtered = view!=='overview'&&Object.values(filters).some(Boolean);
@@ -332,6 +335,7 @@ function paint() {
   $('subtitle').textContent= view==='overview'? (demo?'Synthetic trading activity':'Submitted trading activity')+'  ·  '+period :
     view==='cases'?'Inspect the evidence and record a decision for each account and day.':
     view==='accounts'?'Ranked by the highest risk among pending cases.':
+    demo && s.preset==='session' ? 'Same three orders, different login context. Open each order to compare the evidence.' :
     'Scored trading and authentication events, newest first.';
   $('foot').textContent=(demo?'Simulation · Synthetic data':'Submitted events · Local data')+'   /   '+s.policy;
   $('message').hidden=true;
@@ -405,10 +409,41 @@ $('filters').onchange=e=>{
 let currentCase, eventFilter, eventStart, timelineId=0, currentEvents=[];
 const envName = () => demo?'Simulation':'Submitted events';
 const busyText='<p class="loading-text">Loading evidence…</p>';
+const inr = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+function sessionEvidence(s) {
+  if(!s)return '';
+  const identities={
+    new_device_password:'Password sign-in on a new device',
+    new_device_unusual_hour:'New device at an unusual login hour',
+    password_change:'Successful password change after sign-in'
+  };
+  const level=s.sequence_signal?'Session signal':s.volume_signal?'Unusual total':'Session activity';
+  const message=s.prior_windows<5?'At least five completed trading sessions are needed.':
+    s.sequence_signal?'The order pattern and identity checks matched. This alone cannot establish who placed the orders.':
+    !s.identity?'No qualifying identity change was observed.':
+    'The qualifying orders have not met both the count and value requirements.';
+  const maximum=Math.max(s.threshold||0,s.submitted_value);
+  const bar=(label,value,style)=>`<div class="session-bar ${style}">${pair(label,inr.format(value))}
+    <div aria-hidden="true"><i style="width:${100*value/maximum}%"></i></div></div>`;
+  return `<section class="session-card" aria-label="Experimental session evidence">
+    <small>Experimental · outside the review queue</small>
+    <h3>${level}</h3>
+    <p>${s.order_count} order${s.order_count===1?'':'s'} · ${number(s.elapsed_seconds)} seconds since login</p>
+    ${bar('Submitted value',s.submitted_value,'total')}
+    ${s.threshold!==null?bar('Median of '+s.prior_windows+' sessions',s.median_value,'median')+pair('Signal threshold',inr.format(s.threshold)):
+      pair('Completed sessions',number(s.prior_windows))}
+    ${s.identity?'<p><b>'+esc(identities[s.identity])+'</b></p>':''}
+    ${s.identity==='password_change'?pair('After change ('+s.qualifying_orders+' orders)',inr.format(s.qualifying_value)):''}
+    <p>${message}</p>
+    <details><summary class="link">How is the total calculated?</summary>
+      <p>Gross order value submitted within ten minutes of login on this device. Cancellations do not subtract from it. Fills are unknown. A signal needs at least two qualifying orders, a total at least three times the session median and four scaled median absolute deviations above it, plus identity evidence. The active score stays unchanged.</p>
+    </details></section>`;
+}
 function evidence(r) {
   const trace=r.trace;
   return `<div class="evidence"><div class="pair"><b>${r.review?'Review required':'Below review threshold'}</b>${risk(r.risk_score)}</div>
     <p>${esc(r.explanation)}</p></div>
+    ${sessionEvidence(r.session_evidence)}
     ${pair('Event',title(r.event_type)+' · '+full(r.timestamp)+' IST')}
     ${r.symbol?pair('Instrument',r.symbol):''}
     ${pair('Evidence quality',title(r.confidence))}
@@ -476,6 +511,7 @@ async function timeline(start=0){
       `<article class="${e.review?'hot':''}"><div class="pair"><b>${title(e.event_type)}</b>${risk(e.risk_score)}</div>
       <small>${full(e.timestamp)}.${String(new Date(e.timestamp).getMilliseconds()).padStart(3,'0')}</small>
       <p>${esc(e.explanation)}</p>
+      ${e.session_evidence?.volume_signal?sessionEvidence(e.session_evidence):''}
       ${e.case_id&&!eventFilter.day?`<button class="link" data-do="from-event" data-index="${i}">Open case #${e.case_id}</button>`:''}</article>`).join('')+'</div>';
 }
 async function accountDrawer(account) {
@@ -511,7 +547,7 @@ function sourceDialog() {
     <div class="actions"><button class="btn primary">Open workspace</button></div></form>`);
 }
 function simulation() {
-  modal('Synthetic activity','Run simulation',`<p>Replay normalized activity through the risk engine. The stress run includes missing device information and rounded timestamps.</p>
+  modal('Synthetic activity','Run simulation',`<p>Replay normalized activity through the risk engine. The stress run includes missing device information and rounded timestamps. Session comparison shows two accounts submitting identical orders after different sign-ins.</p>
     <form id="simulation"><label for="preset">Population</label><select id="preset">${options(presets,snapshot?.preset||'demo')}</select>
     <div class="notice">This replaces the shared simulation, including demo notes and decisions in other tabs. Submitted data stays separate.</div>
     <div class="actions"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn primary">${icon('play')}Run simulation</button></div></form>`);
@@ -549,6 +585,7 @@ async function changeWorkspace(isDemo) {
 }
 async function exportCSV() {
   const k=path(), params={...scope(),...query()}, source=envName();
+  const extra=k==='events'?['Experimental session signal','Unusual total','Gross submitted INR','Session threshold INR','Identity context']:[];
   const version=revision(snapshot);
   const target=$('export');target.disabled=true;
   try{
@@ -556,7 +593,11 @@ async function exportCSV() {
     target.textContent='Exporting…';
     for(let start=0;;start+=500){
       const data=await api(k,{...params,offset:start,limit:500});
-      results.push(...data[k].map(r=>fields(k,r)));
+      results.push(...data[k].map(r=>{
+        const s=r.session_evidence;
+        const values=s?[s.sequence_signal,s.volume_signal,s.submitted_value,s.threshold??'',s.identity??'']:extra.map(()=>'');
+        return [...fields(k,r),...values];
+      }));
       if(results.length>=data.total || !data[k].length)break;
     }
     if(version!==revision(await api('summary',{demo:params.demo})))throw new Error('Workspace changed during export. Refresh and export again.');
@@ -564,7 +605,7 @@ async function exportCSV() {
       const text=String(v);
       return '"'+(/^[\s]*[=+@-]|^[\t\r\n]/.test(text)?"'":'')+text.replaceAll('"','""')+'"';
     };
-    const records=[['Workspace',...columns[k].map(c=>/time|activity|Last alert/.test(c)?c+' (IST)':c)],...results.map(row=>[source,...row])];
+    const records=[['Workspace',...columns[k].map(c=>/time|activity|Last alert/.test(c)?c+' (IST)':c),...extra],...results.map(row=>[source,...row])];
     const url=URL.createObjectURL(new Blob(['\uFEFF'+records.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='sentinel-'+source.split(' ')[0].toLowerCase()+'-'+k+'.csv';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),5000);toast(number(results.length)+' rows exported');
@@ -651,6 +692,7 @@ async function handleForm(form) {
       form.querySelector('button.primary').textContent='Scoring activity…';
       const result=await api('demo/replay',{preset,generation:snapshot.generation},'POST');
       await changeWorkspace(true);
+        if(preset==='session')go('events',{session_filter:'volume'});
       toast(number(result.events)+' simulated events · '+result.cases+' cases');break;
     }
     case 'submit':{

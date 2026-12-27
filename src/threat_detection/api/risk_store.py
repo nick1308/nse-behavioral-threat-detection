@@ -312,7 +312,7 @@ class RiskStore:
     def accounts(self, limit=100, offset=0):
         return self.account_page(limit, offset)["accounts"]
 
-    def event_page(self, limit, offset, *, account=None, search="", day=None, alerts=False):
+    def event_page(self, limit, offset, *, account=None, search="", day=None, alerts=False, session_filter=None):
         clauses, args = [], []
         for key, text in ((account, "account=?"), (day, "substr(at,1,10)=?"),
                           (search or None, "instr(lower(account),lower(?))")):
@@ -321,6 +321,10 @@ class RiskStore:
                 args.append(key)
         if alerts:
             clauses.append("json_extract(result,'$.review')=1")
+        if session_filter:
+            paths = {"sequence": "$.session_evidence.sequence_signal", "volume": "$.session_evidence.volume_signal"}
+            clauses.append("json_extract(result,?)=1")
+            args.append(paths[session_filter])
         query = "SELECT result FROM risk_events"
         if clauses:
             query += " WHERE " + " AND ".join(clauses)

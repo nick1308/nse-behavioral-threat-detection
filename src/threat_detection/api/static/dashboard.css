@@ -1,4 +1,14 @@
 *{box-sizing:border-box}
+.session-label{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 7px;border-radius:5px;font-size:11px;font-weight:600;color:#57428b;background:#f0ecfb}
+.session-card{padding:16px 18px;margin:14px 0 18px;border:1px solid #dbd5ef;border-radius:12px;background:#faf9ff;color:var(--ink);overflow-wrap:anywhere}
+.session-card small{font-size:12px;color:#57428b;font-weight:600}
+.session-card h3{font-size:18px;margin:8px 0 4px}
+.session-card p{font-size:13px;line-height:1.5;color:#45536b;margin:6px 0 10px}
+.session-card .session-bar .pair{border:0;padding:5px 0}
+.session-bar>div[aria-hidden]{height:6px;border-radius:4px;overflow:hidden;background:#ebe7f6;margin:2px 0 9px}
+.session-bar i{display:block;height:100%;border-radius:4px;background:#7159ac}
+.session-bar.median i{background:#8295b0}
+.session-card summary{cursor:pointer;font-size:13px}
 :root{--ink:#142239;--muted:#5b6c80;--line:#e1e7ed;--teal:#007c72;--rail:220px;--shadow:0 2px 4px #15223c04;--paper:#fff;--back:#f5f7fa;--coral:#eb6364;--blue:#5084e4;--amber:#efa441}
 body{margin:0;color:var(--ink);font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--back);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}

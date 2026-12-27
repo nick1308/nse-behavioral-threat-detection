@@ -69,6 +69,29 @@ def test_isolated_demo_repeatability_and_investigation_flow(workspace):
     assert client.post("/v2/demo/replay?preset=evaluation").status_code == 422
 
 
+def test_session_comparison_filters_are_separate_from_reviews(workspace):
+    replay = client.post("/v2/demo/replay?preset=session").json()
+    assert (replay["events"], replay["accounts"]) == (46, 2)
+    url = "/v2/events?demo=true&session_filter="
+    both = client.get(url+"volume").json()
+    assert both["total"] == 2
+    assert {r["account_id"] for r in both["events"]} == {"SESSION-01", "SESSION-02"}
+    assert client.get(url+"volume&account=SESSION-01").json()["total"] == 1
+    result = client.get(url+"sequence").json()
+    assert result["total"] == 1
+    row = result["events"][0]
+    assert row["account_id"] == "SESSION-02"
+    assert row["session_evidence"] == dict(
+        version="session-1", elapsed_seconds=180, prior_windows=6, median_value=1000,
+        threshold=3000, order_count=3, submitted_value=3600, identity="new_device_password",
+        qualifying_orders=3, qualifying_value=3600, volume_signal=True, sequence_signal=True)
+    assert "device_id" not in row and "session_id" not in row
+    assert client.get(url+"sequence&alerts=true").json()["total"] == int(row["review"])
+    assert client.get(url+"unrecognized").status_code == 422
+    assert client.get("/v2/events?session_filter=sequence").json()["total"] == 0
+    assert client.post("/v2/score", json=event(session_evidence=row["session_evidence"])).status_code == 422
+
+
 def test_mapped_ingestion_requires_config_and_cannot_supply_own_grants(workspace, monkeypatch):
     assert client.post("/v2/score/source", json={}).status_code == 503
     monkeypatch.setenv("THREAT_DETECTION_API_KEY", "test-key")

@@ -16,6 +16,7 @@ from threat_detection.api.risk_store import Capacity, Conflict, RiskStore
 from threat_detection.detection.risk import Confirmation, MODEL, POLICY, shared_model
 from threat_detection.ingestion.schema import NormalizedEvent
 from threat_detection.ingestion.simulation.benchmark import BrokerageEventSource, PRESETS
+from threat_detection.ingestion.simulation.session_demo import walkthrough
 
 
 class CaseUpdate(BaseModel):
@@ -65,7 +66,8 @@ class Workspace:
             fresh = RiskStore(":memory:")
             try:
                 batch = []
-                for event in BrokerageEventSource(PRESETS[preset]).observations():
+                stream = walkthrough() if preset == "session" else BrokerageEventSource(PRESETS[preset]).observations()
+                for event in stream:
                     batch.append(event)
                     if len(batch) == 2048:
                         fresh.submit(batch, model)
@@ -201,7 +203,7 @@ def risk_router(normalize_source):
             return [by_position[i] for i in range(len(events))]
 
     @router.post("/demo/replay")
-    def replay(preset: Literal["development", "demo", "stress"] = "development",
+    def replay(preset: Literal["development", "demo", "stress", "session"] = "development",
                if_empty: bool = False, generation: str | None = None):
         with _errors():
             return workspace().replay(preset, if_empty=if_empty, generation=generation)
@@ -217,9 +219,11 @@ def risk_router(normalize_source):
     def events(demo: bool = False, limit: int = Query(100, ge=1, le=500),
                offset: int = Query(0, ge=0), account: str | None = None,
                search: str = Query("", max_length=256), day: str | None = None,
-               alerts: bool = False, generation: str | None = None):
+               alerts: bool = False, generation: str | None = None,
+               session_filter: Literal["volume", "sequence"] | None = None):
         with _errors(), workspace().read(demo, generation) as store:
-            return store.event_page(limit, offset, account=account, search=search, day=day, alerts=alerts)
+            return store.event_page(limit, offset, account=account, search=search, day=day,
+                                    alerts=alerts, session_filter=session_filter)
 
     @router.get("/accounts/{account_id}/events")
     def timeline(account_id: str, demo: bool = False, limit: int = Query(100, ge=1, le=500),

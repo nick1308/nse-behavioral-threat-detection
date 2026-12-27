@@ -9,6 +9,7 @@ from threat_detection.api.risk_store import RiskStore, Capacity, Conflict
 from threat_detection.detection.review import ReviewExperiment, priority
 from threat_detection.ingestion.schema import NormalizedEvent
 from threat_detection.ingestion.simulation.benchmark import PRESETS, BrokerageEventSource
+from threat_detection.ingestion.simulation.session_demo import walkthrough
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +24,55 @@ def request(i, account="test", second=None):
     at = datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(seconds=i/4 if second is None else second)
     return NormalizedEvent(event_id=str(i), account_id=account, timestamp=at.isoformat(),
                            event_type="API_REQUEST", session_id="s", client_id="client")
+
+
+def test_session_evidence_restart_rollback_and_retry(tmp_path, model):
+    path = tmp_path / "sessions.db"
+    events = [e for e in walkthrough() if e.account_id == "SESSION-02"]
+    initial, second, final, logout = events[:-3], *events[-3:]
+    store = RiskStore(path)
+    assert store.submit(initial, model)[-1]["session_evidence"]["order_count"] == 1
+    store.close()
+    store = RiskStore(path)
+    try:
+        with pytest.raises(Conflict, match="Late"):
+            store.submit([second, initial[0].model_copy(update={"event_id": "late"})], model)
+        store.db.execute("CREATE TRIGGER fail BEFORE INSERT ON risk_accounts BEGIN SELECT RAISE(ABORT,'fail'); END")
+        with pytest.raises(sqlite3.IntegrityError):
+            store.submit([second], model)
+        store.db.execute("DROP TRIGGER fail")
+        assert store.summary()["events"] == len(initial)
+        mid, repeat = store.submit([second, second], model)
+        assert repeat == {**mid, "duplicate": True}
+        assert mid["session_evidence"]["submitted_value"] == 2400
+        assert not mid["session_evidence"]["sequence_signal"]
+        cached, last, end = store.submit([second, final, logout], model)
+        assert cached == repeat
+        assert last["session_evidence"]["sequence_signal"]
+        assert last["session_evidence"]["submitted_value"] == 3600
+        assert "session_evidence" not in end
+        assert last.pop("duplicate") is False  # transport flag, absent from stored evidence
+        assert store.event_page(10, 0, session_filter="sequence")["events"] == [last]
+    finally:
+        store.close()
+
+
+def test_session_is_observational_only(model, monkeypatch):
+    from threat_detection.features.session import SessionHistory
+
+    def replay():
+        store = RiskStore(":memory:")
+        try:
+            rows = store.submit(list(walkthrough()), model)
+            for row in rows:
+                row.pop("session_evidence", None)
+            return rows, store.cases(), store.summary()
+        finally:
+            store.close()
+
+    enhanced = replay()
+    monkeypatch.setattr(SessionHistory, "observe", lambda *args: None)
+    assert replay() == enhanced
 
 
 def test_transaction_rolls_back_even_after_event_and_case_writes(model):

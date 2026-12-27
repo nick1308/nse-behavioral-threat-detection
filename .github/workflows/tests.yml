@@ -31,6 +31,8 @@ jobs:
       - run: python -m pytest -q
       - run: python -m threat_detection.ingestion.simulation --preset demo
       - run: python -m threat_detection.evaluation.phase5 --suite demo
+      - run: python -m threat_detection.evaluation.recovery
+        if: matrix.python == '3.13'
 
   deployment:
     runs-on: ubuntu-latest

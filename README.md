@@ -23,6 +23,8 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+The [Phase 9 external challenge](docs/PHASE9.md) combines NSE price references with scripted account activity and separately tests Nasdaq cancellation timing. The 80/96 incident hits and 46/96 legitimate lookalikes flagged apply only to the designed scenarios. The report also covers delayed input and recovery from a backup.
+
 The `/v2` backend
 persists account history and ranks open cases with explanations and analyst
 notes. Across five new synthetic runs it found 49/50 planted incidents and

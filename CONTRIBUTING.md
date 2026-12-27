@@ -1,6 +1,6 @@
 # Sentinel team handoff
 
-[Phase 8 deployment checks](docs/PHASE8.md) passed locally. Independent validation remains open.
+[Phase 8 deployment checks](docs/PHASE8.md) passed locally. The project lead ran a separate Phase 9 external-data challenge. The two independent tasks below remain open. Teammate B should freeze the blind fixtures before reading the Phase 9 results or the detector.
 We can do this with public data and our own simulator. Each teammate owns one
 pull request. Tell the team your lane before starting. Nick reviews and merges.
 

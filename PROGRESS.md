@@ -5,10 +5,10 @@ Status checked on 2026-12-27. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 8 · local integration and deployment verified** `████████░░░░` 8 of 12 roadmap phases.
+**Phase 9 · external challenge run, blind study pending** `████████░░░░` 8 of 12 phases complete.
 This counts phases. It does not estimate production readiness or remaining hours.
 
-The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. Next comes independent validation.
+The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. [Phase 9](docs/PHASE9.md) covers external market data, 80/96 scripted incident hits, 46/96 legitimate lookalikes flagged, delayed feeds and backup recovery. The independent teammate fixtures are still pending.
 
 The [dashboard walkthrough](docs/PHASE6.md) shows how to inspect risk,
 trace the model contribution, review account history and record decisions.
@@ -33,8 +33,8 @@ older regression tests and the combined stress case separately.
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **198 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52109347018)
+- The local suite passed **207 tests** with one Starlette dependency warning.
+  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52110577796)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
 - The earlier warm single-account HTTP run measured 48.17 ms p95. A
   separate local browser test showed six 15-event bursts on screen in

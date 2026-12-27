@@ -36,7 +36,7 @@ def archives(folder):
     return [folder/name for name in names]
 
 
-def read_day(rows, day, symbols=SYMBOLS):
+def read_day(rows, day, symbols=SYMBOLS, *, price_field="ClsPric"):
     prices = {}
     for row in rows:
         symbol = row["TckrSymb"]
@@ -46,7 +46,10 @@ def read_day(rows, day, symbols=SYMBOLS):
         if (symbol in prices or row["TradDt"] != day.isoformat() or row["Src"] != "NSE"
                 or not 0 < low <= close <= high or not isfinite(high)):
             raise ValueError(f"Invalid or duplicate equity row: {symbol} {day}")
-        prices[symbol] = close
+        price = float(row[price_field])
+        if not low <= price <= high:
+            raise ValueError("Reference price outside daily range")
+        prices[symbol] = price
     if set(prices) != set(symbols):
         raise ValueError(f"Incomplete equity coverage on {day}")
     return prices
@@ -134,7 +137,7 @@ def measure(results):
                 seconds=delay, patterns=sorted({r["pattern"] for r in alerts}))
 
 
-def challenges(days, model):
+def challenges(days, model, previous):
     output = []
     for symbol in SYMBOLS:
         prior = list(history(days, symbol))
@@ -144,7 +147,7 @@ def challenges(days, model):
                 for arm in ("incident", "lookalike", "confirmed"):
                     if arm == "confirmed" and category == "api_abuse":
                         continue
-                    rows = list(probe(category, size, symbol, days[14][symbol], arm != "incident"))
+                    rows = list(probe(category, size, symbol, previous[symbol], arm != "incident"))
                     grants = (permission(category, rows[0]),) if arm == "confirmed" else ()
                     warm, results = score(model, prior, rows, grants)
                     if category == "automated_trading" and arm == "lookalike" and results != original:
@@ -184,15 +187,24 @@ def timing(pairs, model):
     return dict(pairs=len(pairs), median_seconds=round(median(b-a for a, b, _ in pairs), 6), trials=trials)
 
 
-def run(folder):
+def run(folder, *, original=False):
     files = archives(folder)
     days = []
     for day, path in zip(DATES, files[:20], strict=True):
         with ZipFile(path) as z, z.open(path.stem) as raw:
-            days.append(read_day(csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig")), day))
+            # At 10 IST the opening price is known. The closing price is not.
+            field = "ClsPric" if original or day >= DATES[15] else "OpnPric"
+            days.append(read_day(csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig")), day,
+                                 price_field=field))
+    if not original:
+        with ZipFile(files[14]) as z, z.open(files[14].stem) as raw:
+            previous = read_day(csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig")), DATES[14])
+    else:
+        previous = days[14]
     model = shared_model()
     results = dict(policy=POLICY, model=MODEL, equity_days=len(days)*len(SYMBOLS),
-                   scenarios=challenges(days, model), timing={})
+                   history_price="close" if original else "open",
+                   scenarios=challenges(days, model, previous), timing={})
     for ticker, path in zip(TICKERS, files[20:], strict=True):
         with ZipFile(path) as z, z.open(f"{ticker}_2012-06-21_34200000_57600000_message_1.csv") as raw:
             pairs = matched(csv.reader(TextIOWrapper(raw, encoding="ascii")))
@@ -203,5 +215,6 @@ def run(folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--original", action="store_true", help="Reproduce superseded close-price check")
     args = parser.parse_args()
-    print(json.dumps(run(args.folder), indent=2))
+    print(json.dumps(run(args.folder, original=args.original), indent=2))

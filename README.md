@@ -23,6 +23,8 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+The [Isolation Forest study and panel walkthrough](docs/FOREST_STUDY.md) measures which reviews the model changes. In the dashboard, expand **How was this scored?** for a newly scored event to compare the same policy with and without the Forest boost.
+
 The [March challenge and operator guide](docs/PHASE9_FOLLOWUP.md) explains why review-5.1 remains active, how the alternative affected legitimate users and how to test optional scoped approval records.
 
 The [Phase 9 external challenge](docs/PHASE9.md) combines NSE price references with scripted account activity and separately tests Nasdaq cancellation timing. The 80/96 incident hits and 46/96 legitimate lookalikes flagged apply only to the designed scenarios. The report also covers delayed input and recovery from a backup.

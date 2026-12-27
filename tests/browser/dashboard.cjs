@@ -126,6 +126,16 @@ async function scenario(browser) {
   await visible('66,360 results');
   await page.selectOption('[data-filter=alerts]','true');
   await visible('83 results');
+  await page.fill('#search','SIM-42-000401');
+  await page.getByRole('button',{name:'SIM-42-000401',exact:true}).first().waitFor();
+  await page.locator('#rows tbody tr').filter({has:page.locator('[title="Priority 55.62 of 100"]')})
+    .getByRole('button',{name:'SIM-42-000401',exact:true}).click();
+  await page.locator('details summary').click();
+  assert.match(await page.innerText('.trace'),/44\.64/);
+  assert.match(await page.innerText('.trace'),/remove this event from review/);
+  await close();
+  await page.fill('#search','');
+  await visible('83 results');
   await click(first);
   await click('[data-do=related]');
   await page.waitForSelector('#decision');

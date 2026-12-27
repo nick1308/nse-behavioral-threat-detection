@@ -62,6 +62,8 @@ async function scenario(browser) {
   assert.match(await page.innerText('.evidence'),/27 requests/);
   await page.locator('details summary').click();
   assert.match(await page.innerText('.trace'),/Isolation Forest increased/);
+  assert.match(await page.innerText('.trace'),/Priority without Forest/);
+  assert.match(await page.innerText('.trace'),/leave the review decision unchanged/);
   assert.match(await page.innerText('.trace'),/1\.400/);
   await page.locator('details summary').click();
   await click('[data-tab="1"]');

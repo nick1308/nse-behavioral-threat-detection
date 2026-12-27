@@ -133,6 +133,7 @@ def test_replacement_needs_confirmed_login_and_order_in_same_window(workspace):
     confirmed = client.post("/v2/score", json=dict(event(10801, order_value=1900), device_id="new")).json()
     assert confirmed["baseline_score"] >= 50 and not confirmed["review"]
     assert confirmed["confirmation"] == "replacement-test"
+    assert confirmed["trace"]["without_forest"] < 50
     oversized = client.post("/v2/score", json=dict(event(10802, order_value=4000), device_id="new")).json()
     assert oversized["review"] and oversized["confirmation"] is None
 

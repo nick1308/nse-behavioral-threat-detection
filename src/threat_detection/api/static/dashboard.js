@@ -419,6 +419,11 @@ function evidence(r) {
       ${pair('Behaviour evidence',trace.correlated.toFixed(3))}
       ${pair('After Isolation Forest',trace.assisted.toFixed(3))}
       ${pair('Review cutoff',trace.cutoff.toFixed(3))}
+      ${Number.isFinite(trace.without_forest)?`
+        ${pair('Priority without Forest',trace.without_forest.toFixed(2))}
+        <p>With the same cutoff and policy checks, removing Isolation Forest would
+        ${(trace.without_forest>=50)===(r.risk_score>=50)?'leave the review decision unchanged.':
+          (r.risk_score>=50?'remove this event from review.':'send this event for review.')}</p>`:''}
       <p>${trace.assisted>trace.correlated?'Isolation Forest increased the evidence.':'Isolation Forest added no weight.'}
       Evidence ${trace.assisted>trace.cutoff?'exceeded':'did not exceed'} the cutoff before policy checks.
       These are evidence units. The backend converts them to a 0–100 priority.</p></div>`:''}

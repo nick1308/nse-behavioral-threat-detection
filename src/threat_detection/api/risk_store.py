@@ -1,6 +1,6 @@
 """Transactional risk processing. SQLite is the source of truth across workers."""
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 import sqlite3
 from threading import RLock
 
+from threat_detection.detection.review import priority
 from threat_detection.detection.risk import Confirmation, assess
 from threat_detection.features.behaviour import BehaviourHistory, IST
 from threat_detection.features.checkpoint import decode, encode
@@ -161,7 +162,11 @@ class RiskStore:
                           event_type=event.event_type, timestamp=event.timestamp,
                           review=decision.review, **asdict(decision))
             if baseline.trace is not None:
-                record["trace"] = asdict(baseline.trace)
+                trace = baseline.trace
+                # Hold the cutoff and the operator context fixed, including policy overrides.
+                unassisted = replace(baseline, score=priority(trace.correlated, trace.cutoff))
+                without = assess(event, evidence, unassisted, confirmations)
+                record["trace"] = dict(asdict(trace), without_forest=without.risk_score)
             if event.event_type == "ORDER" and event.symbol:
                 record["symbol"] = event.symbol
             record["case_id"] = self._alert(record, at) if decision.review else None

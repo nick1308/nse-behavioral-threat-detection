@@ -1,0 +1,2030 @@
+{
+  "calibration": {
+    "days": 3366,
+    "budget_per_1000": 5,
+    "review_days": {
+      "personal": 15,
+      "correlated": 16,
+      "forest": 16,
+      "lof": 16,
+      "with_forest": 16,
+      "with_lof": 16,
+      "with_knn": 9
+    },
+    "cutoffs": {
+      "personal": 1.7999999999999998,
+      "correlated": 1.353846153846154,
+      "forest": 0.6815802047247753,
+      "lof": 100455183532.23286,
+      "with_forest": 1.4,
+      "with_lof": 1.353846153846154,
+      "with_knn": 1.4
+    }
+  },
+  "april": {
+    "account_takeover/history": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 74,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "correlated": {
+        "changed": 276,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_lof": {
+        "changed": 276,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 74,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 4790,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "account_takeover/incident": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 52,
+        "hits": 27,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 131,
+        "up": 0,
+        "down": 16,
+        "alerts": 36,
+        "hits": 18,
+        "added": 0,
+        "lost": 9,
+        "earlier": 0,
+        "later": 0
+      },
+      "correlated": {
+        "changed": 158,
+        "up": 0,
+        "down": 12,
+        "alerts": 40,
+        "hits": 19,
+        "added": 0,
+        "lost": 8,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_lof": {
+        "changed": 158,
+        "up": 0,
+        "down": 12,
+        "alerts": 40,
+        "hits": 19,
+        "added": 0,
+        "lost": 8,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 153,
+        "up": 0,
+        "down": 2,
+        "alerts": 50,
+        "hits": 25,
+        "added": 0,
+        "lost": 2,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 360,
+        "up": 19,
+        "down": 12,
+        "alerts": 59,
+        "hits": 30,
+        "added": 9,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "account_takeover/control": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 51,
+        "hits": 24,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 152,
+        "up": 0,
+        "down": 25,
+        "alerts": 26,
+        "hits": 13,
+        "added": 0,
+        "lost": 11,
+        "earlier": 0,
+        "later": 0
+      },
+      "correlated": {
+        "changed": 161,
+        "up": 0,
+        "down": 20,
+        "alerts": 31,
+        "hits": 14,
+        "added": 0,
+        "lost": 10,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_lof": {
+        "changed": 161,
+        "up": 0,
+        "down": 20,
+        "alerts": 31,
+        "hits": 14,
+        "added": 0,
+        "lost": 10,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 161,
+        "up": 0,
+        "down": 3,
+        "alerts": 48,
+        "hits": 23,
+        "added": 0,
+        "lost": 1,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 360,
+        "up": 30,
+        "down": 0,
+        "alerts": 81,
+        "hits": 42,
+        "added": 18,
+        "lost": 0,
+        "earlier": 3,
+        "later": 0
+      }
+    },
+    "api_abuse/history": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 83,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "correlated": {
+        "changed": 294,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_lof": {
+        "changed": 294,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 83,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 4825,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "api_abuse/incident": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 681,
+        "hits": 71,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 834,
+        "up": 0,
+        "down": 63,
+        "alerts": 618,
+        "hits": 64,
+        "added": 0,
+        "lost": 7,
+        "earlier": 0,
+        "later": 8
+      },
+      "correlated": {
+        "changed": 1347,
+        "up": 3,
+        "down": 45,
+        "alerts": 639,
+        "hits": 68,
+        "added": 0,
+        "lost": 3,
+        "earlier": 1,
+        "later": 3
+      },
+      "with_lof": {
+        "changed": 1347,
+        "up": 3,
+        "down": 45,
+        "alerts": 639,
+        "hits": 68,
+        "added": 0,
+        "lost": 3,
+        "earlier": 1,
+        "later": 3
+      },
+      "with_knn": {
+        "changed": 833,
+        "up": 0,
+        "down": 61,
+        "alerts": 620,
+        "hits": 64,
+        "added": 0,
+        "lost": 7,
+        "earlier": 0,
+        "later": 8
+      },
+      "forest": {
+        "changed": 2010,
+        "up": 0,
+        "down": 681,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 71,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "api_abuse/control": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 163,
+        "hits": 30,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 225,
+        "up": 0,
+        "down": 26,
+        "alerts": 137,
+        "hits": 25,
+        "added": 0,
+        "lost": 5,
+        "earlier": 0,
+        "later": 2
+      },
+      "correlated": {
+        "changed": 1397,
+        "up": 8,
+        "down": 20,
+        "alerts": 151,
+        "hits": 27,
+        "added": 0,
+        "lost": 3,
+        "earlier": 8,
+        "later": 3
+      },
+      "with_lof": {
+        "changed": 1397,
+        "up": 8,
+        "down": 20,
+        "alerts": 151,
+        "hits": 27,
+        "added": 0,
+        "lost": 3,
+        "earlier": 8,
+        "later": 3
+      },
+      "with_knn": {
+        "changed": 225,
+        "up": 0,
+        "down": 20,
+        "alerts": 143,
+        "hits": 26,
+        "added": 0,
+        "lost": 4,
+        "earlier": 0,
+        "later": 2
+      },
+      "forest": {
+        "changed": 2003,
+        "up": 449,
+        "down": 163,
+        "alerts": 449,
+        "hits": 54,
+        "added": 40,
+        "lost": 16,
+        "earlier": 14,
+        "later": 0
+      }
+    },
+    "automated_trading/history": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 94,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "correlated": {
+        "changed": 315,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_lof": {
+        "changed": 315,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 94,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 4876,
+        "up": 0,
+        "down": 0,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "automated_trading/incident": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 299,
+        "hits": 89,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 497,
+        "up": 0,
+        "down": 99,
+        "alerts": 200,
+        "hits": 76,
+        "added": 0,
+        "lost": 13,
+        "earlier": 0,
+        "later": 22
+      },
+      "correlated": {
+        "changed": 497,
+        "up": 0,
+        "down": 93,
+        "alerts": 206,
+        "hits": 77,
+        "added": 0,
+        "lost": 12,
+        "earlier": 0,
+        "later": 23
+      },
+      "with_lof": {
+        "changed": 498,
+        "up": 7,
+        "down": 0,
+        "alerts": 306,
+        "hits": 89,
+        "added": 0,
+        "lost": 0,
+        "earlier": 4,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 498,
+        "up": 1,
+        "down": 0,
+        "alerts": 300,
+        "hits": 89,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 1727,
+        "up": 0,
+        "down": 299,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 89,
+        "earlier": 0,
+        "later": 0
+      }
+    },
+    "automated_trading/control": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 202,
+        "hits": 73,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "removed": {
+        "changed": 427,
+        "up": 0,
+        "down": 71,
+        "alerts": 131,
+        "hits": 58,
+        "added": 0,
+        "lost": 15,
+        "earlier": 0,
+        "later": 12
+      },
+      "correlated": {
+        "changed": 427,
+        "up": 0,
+        "down": 69,
+        "alerts": 133,
+        "hits": 58,
+        "added": 0,
+        "lost": 15,
+        "earlier": 0,
+        "later": 12
+      },
+      "with_lof": {
+        "changed": 427,
+        "up": 1,
+        "down": 0,
+        "alerts": 203,
+        "hits": 73,
+        "added": 0,
+        "lost": 0,
+        "earlier": 1,
+        "later": 0
+      },
+      "with_knn": {
+        "changed": 427,
+        "up": 0,
+        "down": 0,
+        "alerts": 202,
+        "hits": 73,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0
+      },
+      "forest": {
+        "changed": 1645,
+        "up": 0,
+        "down": 202,
+        "alerts": 0,
+        "hits": 0,
+        "added": 0,
+        "lost": 73,
+        "earlier": 0,
+        "later": 0
+      }
+    }
+  },
+  "populations": {
+    "8301": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 92,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 55.4575,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "removed": {
+        "changed": 566,
+        "up": 0,
+        "down": 4,
+        "alerts": 88,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 55.65410000000001,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "correlated": {
+        "changed": 1661,
+        "up": 0,
+        "down": 3,
+        "alerts": 89,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 55.5526,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_lof": {
+        "changed": 1661,
+        "up": 0,
+        "down": 3,
+        "alerts": 89,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 55.5526,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_knn": {
+        "changed": 877,
+        "up": 0,
+        "down": 2,
+        "alerts": 90,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 55.5526,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "forest": {
+        "changed": 33420,
+        "up": 84,
+        "down": 83,
+        "alerts": 93,
+        "hits": 4,
+        "added": 0,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0,
+        "events": 64216,
+        "active_days": 6771,
+        "reviews": 42,
+        "false_reviews": 38,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.4,
+        "mean_delay_seconds": 123.54375,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 0,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 0,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 0,
+            "total": 3
+          }
+        }
+      }
+    },
+    "8302": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 71,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 53.501,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "removed": {
+        "changed": 559,
+        "up": 0,
+        "down": 1,
+        "alerts": 70,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 53.5826,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "correlated": {
+        "changed": 1802,
+        "up": 4,
+        "down": 1,
+        "alerts": 74,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 8,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 53.5826,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_lof": {
+        "changed": 1802,
+        "up": 4,
+        "down": 1,
+        "alerts": 74,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 8,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 53.5826,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_knn": {
+        "changed": 928,
+        "up": 0,
+        "down": 1,
+        "alerts": 70,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 53.5826,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "forest": {
+        "changed": 33957,
+        "up": 94,
+        "down": 61,
+        "alerts": 104,
+        "hits": 4,
+        "added": 0,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0,
+        "events": 64554,
+        "active_days": 6718,
+        "reviews": 40,
+        "false_reviews": 36,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.4,
+        "mean_delay_seconds": 119.1065,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 0,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 0,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 0,
+            "total": 3
+          }
+        }
+      }
+    },
+    "8303": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 85,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 74.886,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "removed": {
+        "changed": 540,
+        "up": 0,
+        "down": 2,
+        "alerts": 83,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 16,
+        "false_reviews": 6,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 74.886,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "correlated": {
+        "changed": 1688,
+        "up": 0,
+        "down": 1,
+        "alerts": 84,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 74.886,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_lof": {
+        "changed": 1688,
+        "up": 0,
+        "down": 0,
+        "alerts": 85,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.8,
+        "mean_delay_seconds": 74.886,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_knn": {
+        "changed": 850,
+        "up": 0,
+        "down": 1,
+        "alerts": 84,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 16,
+        "false_reviews": 6,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 74.886,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "forest": {
+        "changed": 33740,
+        "up": 57,
+        "down": 78,
+        "alerts": 64,
+        "hits": 4,
+        "added": 0,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0,
+        "events": 64510,
+        "active_days": 6755,
+        "reviews": 26,
+        "false_reviews": 22,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.3,
+        "mean_delay_seconds": 171.426,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 0,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 0,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 0,
+            "total": 3
+          }
+        }
+      }
+    },
+    "8304": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 68,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 52.5669,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "removed": {
+        "changed": 569,
+        "up": 0,
+        "down": 2,
+        "alerts": 66,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 1,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 16,
+        "false_reviews": 6,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 52.65599999999999,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "correlated": {
+        "changed": 1975,
+        "up": 1,
+        "down": 1,
+        "alerts": 68,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 52.5669,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_lof": {
+        "changed": 1975,
+        "up": 1,
+        "down": 1,
+        "alerts": 68,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 52.5669,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 1,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_knn": {
+        "changed": 874,
+        "up": 0,
+        "down": 0,
+        "alerts": 68,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 17,
+        "false_reviews": 7,
+        "controls_flagged": 6,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 52.5669,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "forest": {
+        "changed": 35883,
+        "up": 97,
+        "down": 60,
+        "alerts": 105,
+        "hits": 4,
+        "added": 0,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0,
+        "events": 66553,
+        "active_days": 6735,
+        "reviews": 51,
+        "false_reviews": 47,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.2,
+        "mean_delay_seconds": 118.88875,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 0,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 0,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 0,
+            "total": 3
+          }
+        }
+      }
+    },
+    "8305": {
+      "with_forest": {
+        "changed": 0,
+        "up": 0,
+        "down": 0,
+        "alerts": 74,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 19,
+        "false_reviews": 9,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 58.812799999999996,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "removed": {
+        "changed": 571,
+        "up": 0,
+        "down": 1,
+        "alerts": 73,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 58.812799999999996,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "correlated": {
+        "changed": 1892,
+        "up": 0,
+        "down": 1,
+        "alerts": 73,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 58.812799999999996,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_lof": {
+        "changed": 1892,
+        "up": 0,
+        "down": 1,
+        "alerts": 73,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 18,
+        "false_reviews": 8,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.6,
+        "mean_delay_seconds": 58.812799999999996,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "with_knn": {
+        "changed": 853,
+        "up": 0,
+        "down": 0,
+        "alerts": 74,
+        "hits": 10,
+        "added": 0,
+        "lost": 0,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 19,
+        "false_reviews": 9,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.7,
+        "mean_delay_seconds": 58.812799999999996,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 3,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 0,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 3,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 3,
+            "total": 3
+          }
+        }
+      },
+      "forest": {
+        "changed": 36322,
+        "up": 99,
+        "down": 65,
+        "alerts": 108,
+        "hits": 4,
+        "added": 0,
+        "lost": 6,
+        "earlier": 0,
+        "later": 0,
+        "events": 67219,
+        "active_days": 6771,
+        "reviews": 48,
+        "false_reviews": 44,
+        "controls_flagged": 7,
+        "incidents": 10,
+        "controls": 10,
+        "precision_at_10": 0.3,
+        "mean_delay_seconds": 132.88025,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 4
+          },
+          "replacement_device": {
+            "hits": 4,
+            "total": 4
+          },
+          "api_abuse": {
+            "hits": 0,
+            "total": 3
+          },
+          "service_recovery": {
+            "hits": 3,
+            "total": 3
+          },
+          "automated_trading": {
+            "hits": 0,
+            "total": 3
+          },
+          "authorized_algo": {
+            "hits": 0,
+            "total": 3
+          }
+        }
+      }
+    }
+  }
+}

@@ -33,3 +33,22 @@ dashboard unchanged. This is an offline prioritization test.
    A pass permits further validation only. A failed result remains recorded.
    The earlier profile is a diagnostic comparison only. No deployment,
    production cutoff or real account effectiveness is inferred.
+
+## Frozen implementation details
+
+Development seed 28301 had 59,920 events, 19 order slots and 46 locked
+reviews. Both incumbent and candidate found ten takeovers and selected
+seven replacements. The published peak-only diagnostic found twelve and
+selected six. No parameter changes following this run.
+
+Use up to 32 completed, nonempty ten-minute windows from successful logins.
+Require two previous windows and freeze the medians at login. Use a capped
+log ratio for each comparison, zero at or below the reference and one
+at four times the reference. Give the single order 70% and gross submissions
+30% of the value evidence. Value supplies 65% of priority and an unseen
+login device 35%. Scale by 0.8 plus 0.2 times history length divided by
+five, capped at one. These weights are hypotheses. Use positive order
+peaks only and fail on insufficient capacity. Both diagnostic and primary
+comparisons keep incumbent non-order selections fixed. Rank by score,
+then earlier stream position. All positive alternative orders outside
+those locked account-days are eligible.

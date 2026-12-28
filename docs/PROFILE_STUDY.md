@@ -175,7 +175,8 @@ Use the development examples to show a hit and its legitimate lookalike.
 The [existing dashboard walkthrough](BROKER_STUDY.md) demonstrates review-5.1.
 A replay ranks over the whole period, so its cutoff cannot be used live.
 
-**Next experiment.** On a new predeclared sample, keep the current API and
+**Follow-up completed.** The [order-only study](TAKEOVER_STUDY.md) addressed
+the following proposal. On a new predeclared sample, keep the current API and
 automation paths. Test the order evidence alone against current orders at
 matched workload. Include same-observation phone replacements, incomplete
 histories, gross submissions and delayed evidence. Require stable gains

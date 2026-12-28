@@ -1,0 +1,635 @@
+{
+  "passed": false,
+  "primary": {
+    "totals": {
+      "review-5.1": {
+        "hits": 81,
+        "replacements": 46,
+        "other": 25,
+        "gained": 0,
+        "lost": 0
+      },
+      "peak_only": {
+        "hits": 84,
+        "replacements": 45,
+        "other": 23,
+        "gained": 20,
+        "lost": 17
+      },
+      "opening": {
+        "hits": 82,
+        "replacements": 44,
+        "other": 26,
+        "gained": 22,
+        "lost": 21
+      }
+    },
+    "wins": 4,
+    "losses": 4,
+    "ties": 2,
+    "sign_test_p": 1.0,
+    "events": 603800,
+    "protected": 498,
+    "order_slots": 152
+  },
+  "stress": {
+    "totals": {
+      "review-5.1": {
+        "hits": 7,
+        "replacements": 4,
+        "other": 9,
+        "gained": 0,
+        "lost": 0
+      },
+      "peak_only": {
+        "hits": 6,
+        "replacements": 8,
+        "other": 6,
+        "gained": 4,
+        "lost": 5
+      },
+      "opening": {
+        "hits": 6,
+        "replacements": 8,
+        "other": 6,
+        "gained": 4,
+        "lost": 5
+      }
+    },
+    "wins": 0,
+    "losses": 1,
+    "ties": 1,
+    "sign_test_p": 1.0,
+    "events": 120262,
+    "protected": 110,
+    "order_slots": 20
+  },
+  "runs": {
+    "28311": {
+      "events": 60131,
+      "sha256": "dbd5fa30da54b1364cfa5f559dd222a9d36190e72c442581145508d6a5587913",
+      "scores": {
+        "review-5.1": {
+          "hits": 10,
+          "replacements": 9,
+          "other": 2,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 11,
+          "replacements": 7,
+          "other": 3,
+          "gained": 3,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 12,
+          "replacements": 7,
+          "other": 2,
+          "gained": 3,
+          "lost": 1
+        }
+      },
+      "protected": {
+        "api_abuse": 19,
+        "automated_trading": 25
+      },
+      "protected_total": 44,
+      "order_slots": 21,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 50455,
+          "evidence": "Order INR 136,981.50 vs median peak 23,158.17. Gross submitted INR 255,751.18 vs median 58,487.35 across 24 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 41361,
+          "evidence": "Order INR 99,366.96 vs median peak 19,556.40. Gross submitted INR 99,366.96 vs median 27,695.72 across 9 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28312": {
+      "events": 60604,
+      "sha256": "91286597a08b18711452fcb272ee27d139e2a385c22b6bb485ab1887b3181b1a",
+      "scores": {
+        "review-5.1": {
+          "hits": 4,
+          "replacements": 7,
+          "other": 3,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 7,
+          "replacements": 6,
+          "other": 1,
+          "gained": 5,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 6,
+          "replacements": 6,
+          "other": 2,
+          "gained": 4,
+          "lost": 2
+        }
+      },
+      "protected": {
+        "api_abuse": 23,
+        "automated_trading": 28
+      },
+      "protected_total": 51,
+      "order_slots": 14,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 42503,
+          "evidence": "Order INR 27,461.97 vs median peak 4,600.89. Gross submitted INR 46,858.53 vs median 6,956.82 across 18 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 47677,
+          "evidence": "Order INR 13,902.84 vs median peak 3,118.53. Gross submitted INR 35,878.42 vs median 6,000.89 across 2 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28313": {
+      "events": 60554,
+      "sha256": "6a1c449f8a2c6ddbe4f8ae2eb24c0cc377592fb67b10b02b07b7a5d0d495dfc2",
+      "scores": {
+        "review-5.1": {
+          "hits": 7,
+          "replacements": 3,
+          "other": 3,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 8,
+          "replacements": 4,
+          "other": 1,
+          "gained": 3,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 8,
+          "replacements": 3,
+          "other": 2,
+          "gained": 3,
+          "lost": 2
+        }
+      },
+      "protected": {
+        "api_abuse": 25,
+        "automated_trading": 27
+      },
+      "protected_total": 52,
+      "order_slots": 13,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 43602,
+          "evidence": "Order INR 209,867.52 vs median peak 44,996.13. Gross submitted INR 373,110.24 vs median 91,193.57 across 10 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 41583,
+          "evidence": "Order INR 55,546.92 vs median peak 7,765.37. Gross submitted INR 69,135.12 vs median 7,765.37 across 4 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28314": {
+      "events": 59664,
+      "sha256": "8f52d4540eae64d9ed2479aaedc9b467782d784e0ab2770a3ef7a73f6d87ab31",
+      "scores": {
+        "review-5.1": {
+          "hits": 12,
+          "replacements": 4,
+          "other": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 12,
+          "replacements": 1,
+          "other": 4,
+          "gained": 1,
+          "lost": 1
+        },
+        "opening": {
+          "hits": 12,
+          "replacements": 3,
+          "other": 2,
+          "gained": 1,
+          "lost": 1
+        }
+      },
+      "protected": {
+        "api_abuse": 23,
+        "automated_trading": 25
+      },
+      "protected_total": 48,
+      "order_slots": 17,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 47041,
+          "evidence": "Order INR 54,724.93 vs median peak 10,438.11. Gross submitted INR 104,589.38 vs median 16,840.00 across 15 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 41105,
+          "evidence": "Order INR 109,823.87 vs median peak 20,150.69. Gross submitted INR 151,501.99 vs median 20,150.69 across 2 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28315": {
+      "events": 61483,
+      "sha256": "350af4093a01597e94b194e6d579e6baeb33eb4235b516141ad0de8a46e0023e",
+      "scores": {
+        "review-5.1": {
+          "hits": 13,
+          "replacements": 5,
+          "other": 3,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 14,
+          "replacements": 5,
+          "other": 2,
+          "gained": 2,
+          "lost": 1
+        },
+        "opening": {
+          "hits": 15,
+          "replacements": 4,
+          "other": 2,
+          "gained": 3,
+          "lost": 1
+        }
+      },
+      "protected": {
+        "api_abuse": 18,
+        "automated_trading": 26
+      },
+      "protected_total": 44,
+      "order_slots": 21,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 49238,
+          "evidence": "Order INR 18,607.00 vs median peak 4,127.91. Gross submitted INR 52,091.09 vs median 8,859.79 across 13 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 55351,
+          "evidence": "Order INR 25,918.03 vs median peak 2,993.90. Gross submitted INR 42,690.17 vs median 4,995.85 across 4 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28316": {
+      "events": 59186,
+      "sha256": "4ff0990010503fec4e03ff675cfdb30617e214cd9fbcc367bfd618cf23a1697e",
+      "scores": {
+        "review-5.1": {
+          "hits": 4,
+          "replacements": 6,
+          "other": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 4,
+          "replacements": 5,
+          "other": 2,
+          "gained": 2,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 3,
+          "replacements": 6,
+          "other": 2,
+          "gained": 1,
+          "lost": 2
+        }
+      },
+      "protected": {
+        "api_abuse": 25,
+        "automated_trading": 29
+      },
+      "protected_total": 54,
+      "order_slots": 11,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 49476,
+          "evidence": "Order INR 23,556.75 vs median peak 4,793.53. Gross submitted INR 40,831.70 vs median 8,791.73 across 2 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 45190,
+          "evidence": "Order INR 63,031.15 vs median peak 17,120.54. Gross submitted INR 191,680.91 vs median 22,522.75 across 2 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28317": {
+      "events": 60556,
+      "sha256": "bfc7722069fd41442acaeeaa6b33530c9000ce4ee545a64df2ba8638ee2d84cb",
+      "scores": {
+        "review-5.1": {
+          "hits": 5,
+          "replacements": 4,
+          "other": 6,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 5,
+          "replacements": 7,
+          "other": 3,
+          "gained": 0,
+          "lost": 0
+        },
+        "opening": {
+          "hits": 5,
+          "replacements": 6,
+          "other": 4,
+          "gained": 2,
+          "lost": 2
+        }
+      },
+      "protected": {
+        "api_abuse": 21,
+        "automated_trading": 29
+      },
+      "protected_total": 50,
+      "order_slots": 15,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 44840,
+          "evidence": "Order INR 261,272.31 vs median peak 43,474.97. Gross submitted INR 543,956.29 vs median 100,945.67 across 6 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 46854,
+          "evidence": "Order INR 21,762.30 vs median peak 5,154.71. Gross submitted INR 55,683.38 vs median 5,941.67 across 14 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28318": {
+      "events": 60135,
+      "sha256": "11552c7496211e655d407542502e29170d1ce11a9b94a763caca53f5d3d1ebfc",
+      "scores": {
+        "review-5.1": {
+          "hits": 8,
+          "replacements": 3,
+          "other": 2,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 6,
+          "replacements": 3,
+          "other": 4,
+          "gained": 1,
+          "lost": 3
+        },
+        "opening": {
+          "hits": 6,
+          "replacements": 3,
+          "other": 4,
+          "gained": 1,
+          "lost": 3
+        }
+      },
+      "protected": {
+        "api_abuse": 22,
+        "automated_trading": 30
+      },
+      "protected_total": 52,
+      "order_slots": 13,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 58215,
+          "evidence": "Order INR 221,529.26 vs median peak 55,170.30. Gross submitted INR 397,259.84 vs median 93,039.20 across 15 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 40941,
+          "evidence": "Order INR 44,605.44 vs median peak 12,542.45. Gross submitted INR 103,672.03 vs median 21,413.31 across 4 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28319": {
+      "events": 61634,
+      "sha256": "dc74ac2f3b2bc5eb9aab1d3de46d8fb320045b2498d03f28f7ac7ae27ad2281f",
+      "scores": {
+        "review-5.1": {
+          "hits": 10,
+          "replacements": 3,
+          "other": 1,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 9,
+          "replacements": 3,
+          "other": 2,
+          "gained": 1,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 8,
+          "replacements": 2,
+          "other": 4,
+          "gained": 2,
+          "lost": 4
+        }
+      },
+      "protected": {
+        "api_abuse": 22,
+        "automated_trading": 29
+      },
+      "protected_total": 51,
+      "order_slots": 14,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 51819,
+          "evidence": "Order INR 260,099.25 vs median peak 48,744.22. Gross submitted INR 260,099.25 vs median 74,853.90 across 23 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 52108,
+          "evidence": "Order INR 16,730.80 vs median peak 5,360.94. Gross submitted INR 16,730.80 vs median 9,073.56 across 21 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    },
+    "28320": {
+      "events": 59853,
+      "sha256": "2dd78c5d5e1b4c9cd63bd05c9fb188835907882877ed3811ee48bc502f46dd50",
+      "scores": {
+        "review-5.1": {
+          "hits": 8,
+          "replacements": 2,
+          "other": 3,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 8,
+          "replacements": 4,
+          "other": 1,
+          "gained": 2,
+          "lost": 2
+        },
+        "opening": {
+          "hits": 7,
+          "replacements": 4,
+          "other": 2,
+          "gained": 2,
+          "lost": 3
+        }
+      },
+      "protected": {
+        "api_abuse": 23,
+        "automated_trading": 29
+      },
+      "protected_total": 52,
+      "order_slots": 13,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 49728,
+          "evidence": "Order INR 44,212.24 vs median peak 11,080.97. Gross submitted INR 143,288.09 vs median 22,909.73 across 10 earlier opening windows. Login device unseen. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 57081,
+          "evidence": "Order INR 35,678.12 vs median peak 10,235.12. Gross submitted INR 46,746.23 vs median 13,400.85 across 5 earlier opening windows. Login device unseen. Ownership unverified."
+        }
+      }
+    }
+  },
+  "impaired": {
+    "28331": {
+      "events": 60141,
+      "sha256": "d65d6e8db030c93508af16ecfd7d299c7dfe3a4def098e3fbfc18650cc9399ac",
+      "scores": {
+        "review-5.1": {
+          "hits": 5,
+          "replacements": 1,
+          "other": 4,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 5,
+          "replacements": 3,
+          "other": 2,
+          "gained": 4,
+          "lost": 4
+        },
+        "opening": {
+          "hits": 5,
+          "replacements": 3,
+          "other": 2,
+          "gained": 4,
+          "lost": 4
+        }
+      },
+      "protected": {
+        "api_abuse": 24,
+        "automated_trading": 31
+      },
+      "protected_total": 55,
+      "order_slots": 10,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "account_takeover": {
+          "index": 53022,
+          "evidence": "Order INR 52,370.50 vs median peak 8,820.81. Gross submitted INR 106,565.50 vs median 19,682.55 across 16 earlier opening windows. Login device unknown. Ownership unverified."
+        },
+        "replacement_device": {
+          "index": 42510,
+          "evidence": "Order INR 29,683.70 vs median peak 7,617.55. Gross submitted INR 29,683.70 vs median 7,900.75 across 13 earlier opening windows. Login device unknown. Ownership unverified."
+        }
+      }
+    },
+    "28332": {
+      "events": 60121,
+      "sha256": "91b45cb5bb9da8a73710e323c66b6e725d59a5d50d2db69f9f264e85c7cf21dd",
+      "scores": {
+        "review-5.1": {
+          "hits": 2,
+          "replacements": 3,
+          "other": 5,
+          "gained": 0,
+          "lost": 0
+        },
+        "peak_only": {
+          "hits": 1,
+          "replacements": 5,
+          "other": 4,
+          "gained": 0,
+          "lost": 1
+        },
+        "opening": {
+          "hits": 1,
+          "replacements": 5,
+          "other": 4,
+          "gained": 0,
+          "lost": 1
+        }
+      },
+      "protected": {
+        "api_abuse": 26,
+        "automated_trading": 29
+      },
+      "protected_total": 55,
+      "order_slots": 10,
+      "with_history": {
+        "account_takeover": 20,
+        "replacement_device": 20
+      },
+      "examples": {
+        "replacement_device": {
+          "index": 49246,
+          "evidence": "Order INR 69,470.50 vs median peak 8,555.28. Gross submitted INR 69,470.50 vs median 10,087.49 across 5 earlier opening windows. Login device unknown. Ownership unverified."
+        },
+        "account_takeover": {
+          "index": 51411,
+          "evidence": "Order INR 21,383.16 vs median peak 5,245.28. Gross submitted INR 38,845.68 vs median 5,245.28 across 5 earlier opening windows. Login device unknown. Ownership unverified."
+        }
+      }
+    }
+  }
+}

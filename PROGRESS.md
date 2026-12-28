@@ -5,15 +5,21 @@ Status checked on 2026-12-28. This is the living product-status page. Files in
 
 ## Progress at a glance
 
-**Phase 9 · Phases 2 and 3 revised, scoring revision open** `████████░░░░` 8 of 12 phases delivered.
+**Phase 9 validation · Phase 4 takeover revision open** `████████░░░░` 8 of 12 phases delivered.
 This counts phases. It does not estimate production readiness or remaining hours.
+
+The [takeover-only experiment](docs/TAKEOVER_STUDY.md) preserved 498
+non-order reviews. The candidate found 82/200 versus 81/200, won four
+of ten populations and regressed with missing devices and rounded clocks.
+Keep review-5.1 active. The next question is whether independent
+order-specific evidence would resolve ambiguous cases.
 
 The [broker simulation](docs/BROKER_STUDY.md) removes three artificial
 shortcuts. The existing engine found 98/180 scripted incidents and flagged
 89/180 difficult controls. In a separate timing experiment using sampled
-Nasdaq order lifetimes, automation hits fell from 41 to 36 of 60. Next,
-revise the detector and compare at a fixed review workload. Independent
-validation remains open.
+Nasdaq order lifetimes, automation hits fell from 41 to 36 of 60. The
+[fixed workload comparison](docs/PROFILE_STUDY.md) tied at 190/300.
+Independent validation remains open.
 
 The [May session study and panel demo](docs/SESSION_STUDY.md) compared
 360 matched pairs. The active policy flagged 67 scripted takeovers and

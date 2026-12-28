@@ -1,0 +1,20 @@
+{
+  "sha256": "201e5f6c2d0fd2dcb0385c99d6eac452c5c5b1bd69e0759f80fdb8e5e19cc1e6",
+  "pairs": {
+    "same_observations": {
+      "tie": 60
+    },
+    "multiple_small": {
+      "incident_higher": 60
+    },
+    "legitimate_larger": {
+      "legitimate_higher": 60
+    },
+    "same_gross_split": {
+      "legitimate_higher": 60
+    },
+    "later_activity": {
+      "incomplete": 60
+    }
+  }
+}

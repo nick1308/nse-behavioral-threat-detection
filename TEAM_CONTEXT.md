@@ -25,6 +25,11 @@ completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
 
+- **Takeover follow-up** · Read the [order-only study](docs/TAKEOVER_STUDY.md).
+  The candidate gained 22 cases and lost 21. All 498 primary API and
+  automation winners were retained. The acceptance rule failed. Keep
+  review-5.1. Seeds 28301, 28311–20, 28331–32 and 28401–60 are known.
+
 - **Phase 4 revised** · See the [panel guide and results](docs/PROFILE_STUDY.md).
   The new profiles tied review-5.1 on the first five populations and
   trailed on the second five. Neither the profiles nor allocated queues

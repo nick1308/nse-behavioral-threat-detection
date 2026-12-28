@@ -23,6 +23,11 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+The [order-only takeover test](docs/TAKEOVER_STUDY.md) kept 498 API and
+automation reviews fixed on ten new populations. It gained 22 takeovers
+and lost 21. Results varied by population. The experimental ranker remains
+offline and the dashboard continues to use review-5.1.
+
 The [Phase 4 revision and panel guide](docs/PROFILE_STUDY.md) compares
 three approaches at the same analyst workload. The current engine and
 the new profiles both found 190/300 scripted incidents. The new profiles

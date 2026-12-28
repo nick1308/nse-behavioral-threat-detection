@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from threat_detection.detection.profiles import Signal
 from threat_detection.evaluation.profile_study import (
@@ -22,6 +23,19 @@ def test_control_counts_are_separate_from_hits():
     report = summarize(queue)
     assert all(report[c] == 1 for _, c in PAIRS)
     assert report["hits"] == report["other"] == 0 and report["uncredited"] == 3
+
+
+def test_allocation_keeps_peaks_and_refuses_to_fill_from_another_family():
+    slots = {a: 1 for a, _ in PAIRS}
+    queue = {i: Entry(.1, i, a, Scenario(str(i), a, True), "") for i, (a, _) in enumerate(PAIRS)}
+    queue[3] = Entry(.9, 3, "api_abuse", None, "")
+    assert summarize(queue, 3)["automated_trading"] == 0
+    assert summarize(queue, 3, slots=slots)["automated_trading"] == 1
+    with pytest.raises(ValueError):
+        summarize(queue, 4, slots=slots)
+    del queue[2]
+    with pytest.raises(ValueError):
+        summarize(queue, 3, slots=slots)
 
 
 def test_forest_ties_and_batch_independence():

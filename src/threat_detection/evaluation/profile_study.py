@@ -84,8 +84,19 @@ def select(queue, day, entry):
         queue[day] = entry
 
 
-def summarize(queue, budget=BUDGET, examples=False):
-    selected = sorted(queue.values(), key=lambda e: (-e.priority, e.index))[:budget]
+def summarize(queue, budget=BUDGET, examples=False, *, slots=None):
+    ranked = sorted(queue.values(), key=lambda e: (-e.priority, e.index))
+    if slots is None:
+        selected = ranked[:budget]
+    else:
+        if sum(slots.values()) != budget or set(slots) != set(FAMILIES.values()) or min(slots.values()) < 0:
+            raise ValueError("Invalid family allocation")
+        selected = []
+        for family, count in slots.items():
+            subset = [e for e in ranked if e.family == family and e.priority > 0]
+            selected.extend(subset[:count])
+        if len(selected) != budget:
+            raise ValueError("Insufficient positive candidates for the allocation")
     counts = Counter()
     examples_by_kind = {}
     for entry in selected:
@@ -107,7 +118,7 @@ def summarize(queue, budget=BUDGET, examples=False):
     return summary
 
 
-def replay(config, ranker, active, lifetimes=(), examples=False):
+def replay(config, ranker, active, lifetimes=(), examples=False, *, slots=None):
     source = BrokerageEventSource(config, lifetime_sample=lifetimes)
     if {p.account_id for p in source.profiles} & (ranker.accounts | set(active.fitted_accounts)):
         raise ValueError("Evaluation overlaps training")
@@ -145,6 +156,9 @@ def replay(config, ranker, active, lifetimes=(), examples=False):
             Counter(seen.values()) != Counter({name: 20 for pair in PAIRS for name in pair})):
         raise ValueError("Incomplete case coverage")
     scores = {name: summarize(queue, examples=examples) for name, queue in queues.items()}
+    if slots is not None:
+        for name in (POLICY, PRIMARY):
+            scores[name + "_allocated"] = summarize(queues[name], examples=examples, slots=slots)
     if any(s["reviews"] != BUDGET for s in scores.values()):
         raise ValueError("Insufficient review candidates")
     return dict(events=index, sha256=digest.hexdigest(), scores=scores)

@@ -46,3 +46,17 @@ cancellations. Profiles reached 34, including 16 API incidents but also
 13 recoveries. The forest variant reached 34. The incumbent remained at 38.
 Stop tuning here. Keep all three families and the original decision rule.
 These are heuristic priorities. No probability interpretation is justified.
+
+## Separate allocation diagnostic, after the first result
+
+The primary comparison tied at 190/300. Under missing devices and rounded
+time, zero automation incidents reached the profile queue. Preserve that
+failure in [the original stress results](profile-stress.json). Change only
+the selection step. Keep the same account-day peaks, allow 22 positive
+orders, 22 API requests and 21 cancellation peaks per run in family rank
+order. The near-equal split tests displacement between families. It is
+unrelated to broker prevalence. Fail explicitly if the allocation cannot
+be filled. Compare allocated and pooled review-5.1 and profiles on 28211–15,
+then 28221 with both impairments and 28222 with original and resampled
+timing. Report hits and matched controls per family at 65 reviews.
+This exploratory comparison cannot override the original decision.

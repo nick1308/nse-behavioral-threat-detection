@@ -184,6 +184,38 @@ async function scenario(browser) {
   await close();
   console.log('PASS broker activity replay and event observations');
   await click('#run');
+  await page.selectOption('#preset','orders');
+  await click('#simulation .primary');
+  await visible('5 results');
+  await page.getByText(/2 orders with disputes/).waitFor();
+  const orderRow = i => page.locator('#rows tbody tr').filter({hasText:'ticket-'+i});
+  for (const [i,status] of ['Unavailable','Confirmed','Inconclusive','Disputed','Conflicting'].entries()) {
+    await orderRow(i+1).locator('button').click();
+    await page.locator('#order-check h3').getByText(status,{exact:true}).waitFor();
+    const details=await page.innerText('#order-check');
+    assert.match(details,/Simulated responses/);
+    assert.match(details,/risk score and case status unchanged/);
+    assert.match(await page.innerText('dialog'),/Below review threshold/);
+    if(i===4){
+      assert.equal(await page.locator('#order-check .reply').count(),2);
+      await Promise.all([page.waitForResponse(r=>r.url().includes('/v2/order-check?')),
+        page.getByRole('button',{name:'Refresh responses'}).click()]);
+      await page.locator('#order-check h3').getByText('Conflicting').waitFor();
+    }
+    await close();
+  }
+  await click('#order-flags');
+  await visible('2 results');
+  assert.equal(await orderRow(2).count(),0);
+  await page.setViewportSize({width:390,height:810});
+  await checkWidth();
+  await orderRow(5).locator('button').click();
+  await page.locator('#order-check .reply').first().waitFor();
+  assert.equal(await page.locator('dialog .dialog-body').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+  await close();
+  await page.setViewportSize({width:1440,height:900});
+  console.log('PASS independent order response history, disputes below threshold and mobile evidence');
+  await click('#run');
   await page.selectOption('#preset','session');
   await click('#simulation .primary');
   await visible('2 results');

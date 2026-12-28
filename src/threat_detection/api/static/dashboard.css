@@ -192,3 +192,12 @@ td:last-child{display:none}.meter{display:none}.tag{font-size:11px}.glyph{height
 .dialog-body{padding:17px 16px}.dialog-title{padding:15px 16px}.summary-line{gap:9px;flex-wrap:wrap}.summary-line strong{font-size:15px}
 }
 @media(max-width:380px){.stat .datum{font-size:11px}.stat>svg{width:24%}.stat{padding-inline:9px}.stat strong{font-size:22px}#donut{gap:14px;padding-inline:14px}.linekey{font-size:12px}.tabs{gap:14px}tbody tr{column-gap:6px}.panel-head h2{font-size:15px}}
+#order-flags{display:block;width:100%;margin:0 0 16px;text-align:left;padding:13px 16px;border:1px solid #f3c2b2;border-radius:10px;color:#96351c;background:#fff5ef;font-size:14px;font-weight:600;cursor:pointer}
+#order-flags[hidden]{display:none}
+#order-check{background:#f6f9fc;border:1px solid #d8e2eb;border-radius:12px;padding:16px 18px;margin:14px 0;overflow-wrap:anywhere}
+#order-check.disputed{border-color:#efc3b1;background:#fff8f4}
+#order-check.disputed h3{color:#a03821}
+#order-check h3{margin:6px 0;font-size:18px}
+#order-check p,#order-check .pair{font-size:13px;line-height:1.5;margin:7px 0}
+#order-check .pair b{text-align:right;min-width:0}
+#order-check .reply{border-top:1px solid #d6dce3;padding-top:5px;margin-top:12px}

@@ -52,7 +52,8 @@ const views = {
   events:['Event log','Event log','Scored events']
 };
 const presets = {demo:'Standard · 500 accounts',development:'Quick · 50 accounts',stress:'Stress · 550 accounts',
-  session:'Session comparison · 2 accounts',broker:'Broker activity · 500 accounts'};
+  session:'Session comparison · 2 accounts',broker:'Broker activity · 500 accounts',
+  orders:'Order verification · 5 tickets'};
 const tag = s => `<span class="tag ${esc(s)}">${statuses[s]}</span>`;
 const glyph = ([name,tone,tint,key]) => `<i class="glyph" style="--tone:${tone};--tint:${tint}">${svgIcon(key)}</i>`;
 const pair = (label,value) => `<div class="pair"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
@@ -67,7 +68,7 @@ let busy = false, loading = false, queryId = 0, modalId = 0, toastTimer, debounc
 const dialog = $('modal');
 const limit = () => view==='overview' ? 6 : 20;
 const path = () => view==='overview' ? 'cases' : view;
-const revision = s => [s.generation,s.events,s.revisions,s.model_ready].join('/');
+const revision = s => [s.generation,s.events,s.revisions,s.model_ready,s.order_responses].join('/');
 const scope = () => ({demo,generation:demo?snapshot?.generation:null});
 
 async function api(route, params={}, method='GET', body) {
@@ -172,6 +173,7 @@ function filtersUI() {
       +select('newest','Case order',{'':'Highest risk',true:'Most recent'})
     : view==='accounts' ? select('pending','Account filter',{'':'All accounts',true:'Pending review'})
     : select('alerts','Event filter',{'':'All events',true:'Alerts only'})
+      +select('disputed','Order responses',{'':'All responses',true:'Disputed orders'})
       +select('session_filter','Session evidence',{'':'Any session evidence',volume:'Unusual session total',sequence:'Session signal · experimental'}));
 }
 
@@ -280,6 +282,7 @@ function tableRow(row,index,k) {
     cells[2]=row.pending_cases?risk(row.priority):'<small>No pending case</small>';
     cells[3]=number(row.event_count);
   } else {
+      if(filters.disputed==='true'||(demo&&snapshot.preset==='orders'))cells[1]+=' · '+esc(row.event_id);
     if(row.session_evidence?.volume_signal)cells[1]+=`<span class="session-label">${row.session_evidence.sequence_signal?'Session signal':'Unusual total'}</span>`;
     cells[2]=risk(row.risk_score);
     cells[3]=`<span class="state ${row.review?'warn':'quiet'}">${cells[3]}</span>`;
@@ -330,11 +333,15 @@ async function loadPage() {
 }
 function paint() {
   const s=snapshot;
+  $('order-flags').hidden=!s.disputed_orders;
+  $('order-flags').textContent=(demo?'Simulation · ':'')+number(s.disputed_orders||0)+
+    (s.disputed_orders===1?' order with a dispute':' orders with disputes')+' · View separately from model alerts →';
   $('case-count').textContent=number(s.pending_cases);
   const period=s.days.length ? date(s.days[0].day)+' – '+date(s.days.at(-1).day) : 'Awaiting activity';
   $('subtitle').textContent= view==='overview'? (demo?'Synthetic trading activity':'Submitted trading activity')+'  ·  '+period :
     view==='cases'?'Inspect the evidence and record a decision for each account and day.':
     view==='accounts'?'Ranked by the highest risk among pending cases.':
+    demo && s.preset==='orders' ? 'Five equal submissions. Open a ticket to compare simulated answers with the original score.' :
     demo && s.preset==='session' ? 'Same three orders, different login context. Open each order to compare the evidence.' :
     'Scored trading and authentication events, newest first.';
   $('foot').textContent=(demo?'Simulation · Synthetic data':'Submitted events · Local data')+'   /   '+s.policy;
@@ -451,10 +458,45 @@ function brokerEvidence(context) {
     (context.strategy_ref?pair('Declared strategy',context.strategy_ref):'')+
     '<p>These observations describe activity. Authorization requires independent verification.</p></section>';
 }
+async function orderCheck(r) {
+  const panel=$('order-check'), token=modalId;
+  if(!panel)return;
+  try {
+    const result=await api('order-check',{...scope(),account:r.account_id,event:r.event_id});
+    if(token!==modalId||!dialog.open||panel!==$('order-check'))return;
+    const messages={
+      unavailable:'No response on record. Ownership remains unknown.',
+      inconclusive:'The response did not establish who submitted this order.',
+      confirmed:'The customer reported recognizing this order. Other activity still requires separate review.',
+      disputed:'Investigate this order even if the score is low. Follow up through an established channel.',
+      conflicting:'The responses disagree. Keep the dispute visible and verify it independently.'
+    };
+    const terms=result.terms;
+    panel.classList.toggle('disputed',result.needs_review);
+    panel.innerHTML='<small>'+(demo?'Simulated responses':'Provider responses')+' · This order only</small>'+
+      '<h3>'+title(result.status)+'</h3>'+pair('Order event',r.event_id)+
+      (terms?pair(title(terms.order_type)+' · '+terms.symbol,inr.format(terms.order_value??terms.quantity*terms.price)):'')+
+      '<p>'+esc(messages[result.status])+'</p>'+
+      result.responses.map(row=>'<div class="reply">'+pair(title(row.outcome),row.channel==='separate_app'?'Separate app':'Registered callback')+
+        pair('Reported · IST',full(row.observed_at))+pair('Received · IST',full(row.received_at))+
+        pair('Reference',row.reference)+'</div>').join('')+
+      '<p>Responses leave the original risk score and case status unchanged.</p>'+
+      '<button class="link" type="button">Refresh responses</button>';
+    panel.querySelector('button').onclick=e=>{
+      e.currentTarget.disabled=true;
+      orderCheck(r);
+    };
+  } catch(error) {
+    if(token!==modalId||!dialog.open)return;
+    panel.textContent='Response history unavailable. Reopen the order to retry.';
+    problem(error);
+  }
+}
 function evidence(r) {
   const trace=r.trace;
   return `<div class="evidence"><div class="pair"><b>${r.review?'Review required':'Below review threshold'}</b>${risk(r.risk_score)}</div>
     <p>${esc(r.explanation)}</p></div>
+    ${r.event_type==='ORDER'?'<section id="order-check" aria-label="Order verification" aria-live="polite">Checking order responses…</section>':''}
     ${sessionEvidence(r.session_evidence)}
     ${brokerEvidence(r.broker_observation)}
     ${pair('Event',title(r.event_type)+' · '+full(r.timestamp)+' IST')}
@@ -513,6 +555,7 @@ async function caseDrawer(id) {
       <section id="tab2" hidden>${pair('First alert',full(c.first_at))}${pair('Last alert',full(c.last_at))}
         <h3>Review history</h3><p>Decision times use the local service clock, shown in IST.</p><hr>
         ${c.actions.slice().reverse().map(a=>`<div class="history"><div class="pair">${tag(a.status)}<small>${full(a.at)}</small></div><p>${esc(a.note)}</p></div>`).join('')}</section>`,true);
+  orderCheck(c.peak_record);
 }
 async function timeline(start=0){
   const token=modalId, call=++timelineId;
@@ -545,6 +588,7 @@ function eventDrawer(r) {
     `<h3>${r.pattern?patterns[r.pattern][0]:title(r.event_type)}</h3>${evidence(r)}
     <div class="actions"><button class="btn" data-do="event-account">View account</button>
       ${r.case_id?`<button class="btn primary" data-do="related" data-case="${r.case_id}">Open case #${r.case_id}</button>`:''}</div>`,true);
+  orderCheck(r);
 }
 function inspect(i) {
   const row=pageRows[i];
@@ -647,6 +691,7 @@ async function act(button) {
     case 'simulation':return simulation();
     case 'export':return exportCSV();
     case 'accounts':case 'events':return go(action);
+    case 'disputes':return go('events',{disputed:'true'});
     case 'pending':return go('cases',{status:'pending'});
     case 'alerts':return go('events',{alerts:'true'});
     case 'clear':return go(view);
@@ -705,7 +750,8 @@ async function handleForm(form) {
       form.querySelector('button.primary').textContent='Scoring activity…';
       const result=await api('demo/replay',{preset,generation:snapshot.generation},'POST');
       await changeWorkspace(true);
-        if(preset==='session')go('events',{session_filter:'volume'});
+      if(preset==='session')go('events',{session_filter:'volume'});
+      if(preset==='orders')go('events');
       toast(number(result.events)+' simulated events · '+result.cases+' cases');break;
     }
     case 'submit':{

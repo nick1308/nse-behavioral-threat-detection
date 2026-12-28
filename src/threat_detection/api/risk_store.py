@@ -10,6 +10,7 @@ import sqlite3
 from threading import RLock
 
 from threat_detection.detection.review import priority
+from threat_detection.detection.order_check import OrderReply, describe
 from threat_detection.detection.risk import Confirmation, assess
 from threat_detection.features.behaviour import BehaviourHistory, IST
 from threat_detection.features.checkpoint import decode, encode
@@ -72,11 +73,62 @@ class RiskStore:
                 at TEXT, revision INTEGER, UNIQUE(case_id, revision)
             );
             CREATE INDEX IF NOT EXISTS risk_case_account ON risk_cases(account, status);
+            CREATE TABLE IF NOT EXISTS order_replies (
+                reference TEXT PRIMARY KEY, account TEXT NOT NULL, event TEXT NOT NULL,
+                digest TEXT NOT NULL, channel TEXT NOT NULL, outcome TEXT NOT NULL,
+                observed_at TEXT NOT NULL, received_at TEXT NOT NULL, terms TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS reply_order ON order_replies(account,event,outcome);
         """)
 
     def close(self):
         with self.lock:
             self.db.close()
+
+    def record_reply(self, reply: OrderReply, *, clock=None):
+        """Append after scoring. The HTTP caller cannot supply the receipt clock."""
+        order = reply.order
+        key = order.account_id, order.event_id
+        digest = _digest(order)
+        observed = reply.observed_at.astimezone(timezone.utc)
+        values = (*key, digest, reply.channel, reply.outcome, observed.isoformat())
+        with self.lock, self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            now = datetime.now(timezone.utc) if clock is None else clock
+            if observed > now:
+                raise ValueError("Response has not occurred")
+            original = self.db.execute("SELECT digest FROM risk_events WHERE account=? AND event=?", key).fetchone()
+            if not original or original[0] != digest:
+                raise Conflict("No exact stored order match")
+            prior = self.db.execute(
+                "SELECT account,event,digest,channel,outcome,observed_at FROM order_replies WHERE reference=?",
+                (reply.reference,)).fetchone()
+            if prior:
+                if tuple(prior) != values:
+                    raise Conflict("Provider reference already used")
+                return {"duplicate": True}
+            count = self.db.execute(
+                "SELECT count(*) FROM order_replies WHERE account=? AND event=?", key).fetchone()[0]
+            if count >= 32:
+                raise Capacity("Order response limit reached")
+            terms = order.model_dump(include={"symbol", "order_type", "quantity", "price", "order_value"},
+                                     exclude_none=True)
+            self.db.execute("INSERT INTO order_replies VALUES(?,?,?,?,?,?,?,?,?)",
+                            (reply.reference, *values, now.astimezone(timezone.utc).isoformat(), _json(terms)))
+            return {"duplicate": False}
+
+    def order_check(self, account, event, *, as_of=None):
+        with self.lock:
+            anchor = self.db.execute(
+                "SELECT at,json_extract(result,'$.event_type') FROM risk_events WHERE account=? AND event=?",
+                (account, event)).fetchone()
+            now = datetime.now(timezone.utc) if as_of is None else as_of
+            if not anchor or anchor[1] != "ORDER" or datetime.fromisoformat(anchor[0]) > now:
+                raise KeyError("Unknown order at this time")
+            rows = self.db.execute(
+                "SELECT reference,channel,outcome,observed_at,received_at,terms FROM order_replies "
+                "WHERE account=? AND event=? ORDER BY received_at,rowid", (account, event))
+            return describe(rows, now)
 
     def submit(self, events: list[NormalizedEvent], model, confirmations: tuple[Confirmation, ...] = ()):
         """Commit each batch atomically, including deduplication and case changes."""
@@ -319,7 +371,8 @@ class RiskStore:
     def accounts(self, limit=100, offset=0):
         return self.account_page(limit, offset)["accounts"]
 
-    def event_page(self, limit, offset, *, account=None, search="", day=None, alerts=False, session_filter=None):
+    def event_page(self, limit, offset, *, account=None, search="", day=None, alerts=False, session_filter=None,
+                   disputed=False):
         clauses, args = [], []
         for key, text in ((account, "account=?"), (day, "substr(at,1,10)=?"),
                           (search or None, "instr(lower(account),lower(?))")):
@@ -328,6 +381,9 @@ class RiskStore:
                 args.append(key)
         if alerts:
             clauses.append("json_extract(result,'$.review')=1")
+        if disputed:
+            clauses.append("EXISTS (SELECT 1 FROM order_replies r WHERE r.account=risk_events.account "
+                           "AND r.event=risk_events.event AND r.outcome='disputed')")
         if session_filter:
             paths = {"sequence": "$.session_evidence.sequence_signal", "volume": "$.session_evidence.volume_signal"}
             clauses.append("json_extract(result,?)=1")
@@ -371,7 +427,10 @@ class RiskStore:
     def summary(self):
         with self.lock:
             return dict(self.db.execute("""
-                SELECT (SELECT COUNT(*) FROM risk_accounts) AS accounts,
+                  SELECT (SELECT COUNT(*) FROM order_replies) AS order_responses,
+                         (SELECT COUNT(*) FROM (SELECT DISTINCT account,event FROM order_replies
+                          WHERE outcome='disputed')) AS disputed_orders,
+                         (SELECT COUNT(*) FROM risk_accounts) AS accounts,
                        (SELECT COUNT(*) FROM risk_events) AS events,
                        COUNT(*) AS cases, COALESCE(SUM(alerts),0) AS alerts,
                        COALESCE(SUM(revision),0) AS revisions,

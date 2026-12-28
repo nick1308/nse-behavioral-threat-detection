@@ -1,7 +1,7 @@
 """Phase 5 account investigation API. Existing dashboard routes remain compatible."""
 
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 import hmac
 import os
 from pathlib import Path
@@ -13,10 +13,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from threat_detection.api.risk_store import Capacity, Conflict, RiskStore
+from threat_detection.detection.order_check import OrderReply
 from threat_detection.detection.risk import Confirmation, MODEL, POLICY, shared_model
 from threat_detection.ingestion.schema import NormalizedEvent
 from threat_detection.ingestion.simulation.benchmark import BrokerageEventSource, PRESETS
 from threat_detection.ingestion.simulation.session_demo import walkthrough
+from threat_detection.ingestion.simulation import order_demo
 
 
 class CaseUpdate(BaseModel):
@@ -66,7 +68,12 @@ class Workspace:
             fresh = RiskStore(":memory:")
             try:
                 batch = []
-                stream = walkthrough() if preset == "session" else BrokerageEventSource(PRESETS[preset]).observations()
+                if preset == "orders":
+                    stream = list(order_demo.submissions())
+                elif preset == "session":
+                    stream = walkthrough()
+                else:
+                    stream = BrokerageEventSource(PRESETS[preset]).observations()
                 for event in stream:
                     batch.append(event)
                     if len(batch) == 2048:
@@ -74,6 +81,13 @@ class Workspace:
                         batch = []
                 if batch:
                     fresh.submit(batch, model)
+                if preset == "orders":
+                    orders = {event.event_id: event for event in stream}
+                    for ticket, answer, received in order_demo.statements():
+                        reply = OrderReply(reference=f"demo-{ticket}-{answer}", order=orders[ticket],
+                                           channel="registered_callback", outcome=answer,
+                                           observed_at=received - timedelta(seconds=10))
+                        fresh.record_reply(reply, clock=received)
                 summary = fresh.summary()
             except Exception:
                 fresh.close()
@@ -155,8 +169,36 @@ def _errors():
         raise HTTPException(422, "Invalid event or decision") from exc
 
 
+def _provider_access(authorization: str | None = Header(default=None)):
+    key = os.environ.get("THREAT_DETECTION_VERIFIER_KEY", "").strip()
+    analyst = os.environ.get("THREAT_DETECTION_API_KEY", "").strip()
+    if (not analyst or len(key) < 32 or not key.isascii() or not key.isprintable()
+            or " " in key or key == analyst):
+        raise HTTPException(503, "Order response provider disabled")
+    scheme, _, provided = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not hmac.compare_digest(provided.encode(), key.encode()):
+        raise HTTPException(401, "Provider authorization required", headers={"WWW-Authenticate": "Bearer"})
+
+
 def risk_router(normalize_source):
+    routes = APIRouter()
     router = APIRouter(prefix="/v2", tags=["Account risk"], dependencies=[Depends(_access)])
+
+    @routes.post("/v2/provider/order-responses", dependencies=[Depends(_provider_access)])
+    def record_response(reply: OrderReply):
+        """Submitted workspace only. The service sets receipt time."""
+        with _errors():
+            return workspace().store.record_reply(reply)
+
+    @router.get("/order-check")
+    def order_check(account: str = Query(min_length=1, max_length=256),
+                    event: str = Query(min_length=1, max_length=256), demo: bool = False,
+                    generation: str | None = None):
+        with _errors(), workspace().read(demo, generation) as store:
+            try:
+                return store.order_check(account, event)
+            except KeyError:
+                raise HTTPException(404, "Order unavailable") from None
 
     @router.get("/summary")
     def summary(demo: bool = False):
@@ -203,7 +245,7 @@ def risk_router(normalize_source):
             return [by_position[i] for i in range(len(events))]
 
     @router.post("/demo/replay")
-    def replay(preset: Literal["development", "demo", "stress", "session", "broker"] = "development",
+    def replay(preset: Literal["development", "demo", "stress", "session", "broker", "orders"] = "development",
                if_empty: bool = False, generation: str | None = None):
         with _errors():
             return workspace().replay(preset, if_empty=if_empty, generation=generation)
@@ -219,11 +261,11 @@ def risk_router(normalize_source):
     def events(demo: bool = False, limit: int = Query(100, ge=1, le=500),
                offset: int = Query(0, ge=0), account: str | None = None,
                search: str = Query("", max_length=256), day: str | None = None,
-               alerts: bool = False, generation: str | None = None,
+               alerts: bool = False, generation: str | None = None, disputed: bool = False,
                session_filter: Literal["volume", "sequence"] | None = None):
         with _errors(), workspace().read(demo, generation) as store:
             return store.event_page(limit, offset, account=account, search=search, day=day,
-                                    alerts=alerts, session_filter=session_filter)
+                                    alerts=alerts, session_filter=session_filter, disputed=disputed)
 
     @router.get("/accounts/{account_id}/events")
     def timeline(account_id: str, demo: bool = False, limit: int = Query(100, ge=1, le=500),
@@ -254,4 +296,5 @@ def risk_router(normalize_source):
                 raise Conflict("A new demo is being prepared. Refresh before saving")
             return store.update(case_id, action.status, action.note, action.revision)
 
-    return router
+    routes.include_router(router)
+    return routes

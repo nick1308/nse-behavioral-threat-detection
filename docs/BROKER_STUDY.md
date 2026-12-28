@@ -140,7 +140,10 @@ experiment, place the [25 archived inputs](phase9.sha256) under
 `.local-data/phase9` as in [Phase 9](PHASE9.md) and run
 `.\.venv\Scripts\python.exe scripts/compare_broker_timing.py`.
 
-## What the next detector needs to demonstrate
+## Follow-up
+
+The [Phase 4 comparison](PROFILE_STUDY.md) tests the following priorities.
+The scoped evidence helper remains separate from deployed scoring.
 
 Evaluate account history, session transitions and device context separately
 before combining them. Compare at the same number of daily investigations.

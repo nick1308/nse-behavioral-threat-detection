@@ -1,5 +1,8 @@
 # Phase 4 detection experiment
 
+This is the original experiment. See the [revised profile comparison](PROFILE_STUDY.md)
+for the later broker populations, controls and current decision.
+
 **Decision after the reserved runs** · Carry the Forest-assisted policy into
 backend validation as a candidate. Keep correlation alone and the LOF variant
 as controls. Leave the current API as the operational reference. The candidate

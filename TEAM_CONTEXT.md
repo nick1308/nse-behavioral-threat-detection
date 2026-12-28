@@ -25,10 +25,16 @@ completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
 
+- **Phase 4 revised** · See the [panel guide and results](docs/PROFILE_STUDY.md).
+  The new profiles tied review-5.1 on the first five populations and
+  trailed on the second five. Neither the profiles nor allocated queues
+  passed a deployment decision. The scoped context helper has unit tests
+  only. No operator or dashboard change. All reported seeds are now known.
+
 - **Phases 2 and 3 revised** · Use the [broker activity walkthrough](docs/BROKER_STUDY.md)
   and [source review](docs/BROKER_RESEARCH.md). The added observations
   are descriptive. The synthetic checks file must stay outside training
-  and validation. The scoring revision and independent study remain open.
+  and validation. Independent validation remains open.
 
 - **Phase 9 session study** keeps review-5.1 active. The
   [May comparison](docs/SESSION_STUDY.md) found extra alerts on legitimate

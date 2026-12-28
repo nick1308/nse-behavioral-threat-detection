@@ -23,6 +23,12 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+The [Phase 4 revision and panel guide](docs/PROFILE_STUDY.md) compares
+three approaches at the same analyst workload. The current engine and
+the new profiles both found 190/300 scripted incidents. The new profiles
+lost automation coverage, particularly on rounded timestamps. Sentinel
+retains review-5.1. These experimental rankings are available by replay.
+
 Select **Run simulation → Broker activity · 500 accounts** for the
 [revised simulation and panel walkthrough](docs/BROKER_STUDY.md).
 This preset includes device notices, API retries and declared strategies.

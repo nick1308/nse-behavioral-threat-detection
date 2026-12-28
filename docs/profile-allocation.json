@@ -1,0 +1,587 @@
+{
+  "slots": {
+    "account_takeover": 22,
+    "api_abuse": 22,
+    "automated_trading": 21
+  },
+  "totals": {
+    "profiles": {
+      "account_takeover": 40,
+      "replacement_device": 26,
+      "api_abuse": 82,
+      "service_recovery": 56,
+      "automated_trading": 56,
+      "authorized_algo": 46,
+      "other": 19,
+      "hits": 178,
+      "uncredited": 147,
+      "reviews": 325
+    },
+    "profiles_allocated": {
+      "account_takeover": 47,
+      "replacement_device": 28,
+      "api_abuse": 68,
+      "service_recovery": 42,
+      "automated_trading": 60,
+      "authorized_algo": 43,
+      "other": 37,
+      "hits": 175,
+      "uncredited": 150,
+      "reviews": 325
+    },
+    "review-5.1": {
+      "account_takeover": 38,
+      "replacement_device": 27,
+      "api_abuse": 75,
+      "service_recovery": 34,
+      "automated_trading": 74,
+      "authorized_algo": 62,
+      "other": 15,
+      "hits": 187,
+      "uncredited": 138,
+      "reviews": 325
+    },
+    "review-5.1_allocated": {
+      "account_takeover": 47,
+      "replacement_device": 32,
+      "api_abuse": 71,
+      "service_recovery": 39,
+      "automated_trading": 59,
+      "authorized_algo": 46,
+      "other": 31,
+      "hits": 177,
+      "uncredited": 148,
+      "reviews": 325
+    }
+  },
+  "runs": {
+    "28211": {
+      "events": 59278,
+      "sha256": "7e40286eca4ad9c77e43c7e4dfe09171a6194a21931531db444e50efe61e72b6",
+      "scores": {
+        "review-5.1": {
+          "account_takeover": 12,
+          "replacement_device": 4,
+          "api_abuse": 14,
+          "service_recovery": 9,
+          "automated_trading": 11,
+          "authorized_algo": 11,
+          "other": 4,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "profiles": {
+          "account_takeover": 13,
+          "replacement_device": 6,
+          "api_abuse": 17,
+          "service_recovery": 11,
+          "automated_trading": 6,
+          "authorized_algo": 8,
+          "other": 4,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "profiles_forest": {
+          "account_takeover": 13,
+          "replacement_device": 6,
+          "api_abuse": 17,
+          "service_recovery": 11,
+          "automated_trading": 6,
+          "authorized_algo": 8,
+          "other": 4,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "review-5.1_allocated": {
+          "account_takeover": 13,
+          "replacement_device": 5,
+          "api_abuse": 13,
+          "service_recovery": 9,
+          "automated_trading": 10,
+          "authorized_algo": 11,
+          "other": 4,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "profiles_allocated": {
+          "account_takeover": 13,
+          "replacement_device": 6,
+          "api_abuse": 14,
+          "service_recovery": 8,
+          "automated_trading": 10,
+          "authorized_algo": 9,
+          "other": 5,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        }
+      }
+    },
+    "28212": {
+      "events": 59738,
+      "sha256": "0a6e0843dd33b351e38d1764254e4260e1bb919783a9b8d93bede69c26490874",
+      "scores": {
+        "review-5.1": {
+          "account_takeover": 11,
+          "replacement_device": 7,
+          "api_abuse": 15,
+          "service_recovery": 5,
+          "automated_trading": 14,
+          "authorized_algo": 12,
+          "other": 1,
+          "hits": 40,
+          "uncredited": 25,
+          "reviews": 65
+        },
+        "profiles": {
+          "account_takeover": 10,
+          "replacement_device": 7,
+          "api_abuse": 16,
+          "service_recovery": 8,
+          "automated_trading": 11,
+          "authorized_algo": 9,
+          "other": 4,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "profiles_forest": {
+          "account_takeover": 10,
+          "replacement_device": 7,
+          "api_abuse": 16,
+          "service_recovery": 8,
+          "automated_trading": 11,
+          "authorized_algo": 9,
+          "other": 4,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "review-5.1_allocated": {
+          "account_takeover": 12,
+          "replacement_device": 8,
+          "api_abuse": 15,
+          "service_recovery": 7,
+          "automated_trading": 10,
+          "authorized_algo": 11,
+          "other": 2,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "profiles_allocated": {
+          "account_takeover": 11,
+          "replacement_device": 7,
+          "api_abuse": 16,
+          "service_recovery": 6,
+          "automated_trading": 12,
+          "authorized_algo": 9,
+          "other": 4,
+          "hits": 39,
+          "uncredited": 26,
+          "reviews": 65
+        }
+      }
+    },
+    "28213": {
+      "events": 60727,
+      "sha256": "5a3779190aa60d1c074458b335f51e2ff3aeeb0550c98935c2c50aa098a7fa1f",
+      "scores": {
+        "review-5.1": {
+          "account_takeover": 5,
+          "replacement_device": 5,
+          "api_abuse": 13,
+          "service_recovery": 8,
+          "automated_trading": 15,
+          "authorized_algo": 13,
+          "other": 6,
+          "hits": 33,
+          "uncredited": 32,
+          "reviews": 65
+        },
+        "profiles": {
+          "account_takeover": 5,
+          "replacement_device": 4,
+          "api_abuse": 18,
+          "service_recovery": 13,
+          "automated_trading": 13,
+          "authorized_algo": 9,
+          "other": 3,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "profiles_forest": {
+          "account_takeover": 5,
+          "replacement_device": 4,
+          "api_abuse": 18,
+          "service_recovery": 13,
+          "automated_trading": 13,
+          "authorized_algo": 9,
+          "other": 3,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "review-5.1_allocated": {
+          "account_takeover": 6,
+          "replacement_device": 7,
+          "api_abuse": 13,
+          "service_recovery": 9,
+          "automated_trading": 13,
+          "authorized_algo": 8,
+          "other": 9,
+          "hits": 32,
+          "uncredited": 33,
+          "reviews": 65
+        },
+        "profiles_allocated": {
+          "account_takeover": 8,
+          "replacement_device": 4,
+          "api_abuse": 14,
+          "service_recovery": 8,
+          "automated_trading": 13,
+          "authorized_algo": 8,
+          "other": 10,
+          "hits": 35,
+          "uncredited": 30,
+          "reviews": 65
+        }
+      }
+    },
+    "28214": {
+      "events": 60174,
+      "sha256": "9f7395205a33ce7b24ff604b75927f935867f0209be8df8c40e1fa5dd3f31139",
+      "scores": {
+        "review-5.1": {
+          "account_takeover": 6,
+          "replacement_device": 6,
+          "api_abuse": 15,
+          "service_recovery": 5,
+          "automated_trading": 16,
+          "authorized_algo": 15,
+          "other": 2,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "profiles": {
+          "account_takeover": 8,
+          "replacement_device": 2,
+          "api_abuse": 15,
+          "service_recovery": 12,
+          "automated_trading": 14,
+          "authorized_algo": 13,
+          "other": 1,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "profiles_forest": {
+          "account_takeover": 8,
+          "replacement_device": 2,
+          "api_abuse": 15,
+          "service_recovery": 12,
+          "automated_trading": 14,
+          "authorized_algo": 13,
+          "other": 1,
+          "hits": 37,
+          "uncredited": 28,
+          "reviews": 65
+        },
+        "review-5.1_allocated": {
+          "account_takeover": 8,
+          "replacement_device": 6,
+          "api_abuse": 15,
+          "service_recovery": 7,
+          "automated_trading": 13,
+          "authorized_algo": 8,
+          "other": 8,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "profiles_allocated": {
+          "account_takeover": 9,
+          "replacement_device": 4,
+          "api_abuse": 11,
+          "service_recovery": 11,
+          "automated_trading": 13,
+          "authorized_algo": 8,
+          "other": 9,
+          "hits": 33,
+          "uncredited": 32,
+          "reviews": 65
+        }
+      }
+    },
+    "28215": {
+      "events": 59286,
+      "sha256": "127f860bcb04de7cae54d8c0d1af9a78e4744856fb0cc909e13188d1ce03698a",
+      "scores": {
+        "review-5.1": {
+          "account_takeover": 4,
+          "replacement_device": 5,
+          "api_abuse": 18,
+          "service_recovery": 7,
+          "automated_trading": 18,
+          "authorized_algo": 11,
+          "other": 2,
+          "hits": 40,
+          "uncredited": 25,
+          "reviews": 65
+        },
+        "profiles": {
+          "account_takeover": 4,
+          "replacement_device": 7,
+          "api_abuse": 16,
+          "service_recovery": 12,
+          "automated_trading": 12,
+          "authorized_algo": 7,
+          "other": 7,
+          "hits": 32,
+          "uncredited": 33,
+          "reviews": 65
+        },
+        "profiles_forest": {
+          "account_takeover": 4,
+          "replacement_device": 7,
+          "api_abuse": 16,
+          "service_recovery": 12,
+          "automated_trading": 12,
+          "authorized_algo": 7,
+          "other": 7,
+          "hits": 32,
+          "uncredited": 33,
+          "reviews": 65
+        },
+        "review-5.1_allocated": {
+          "account_takeover": 8,
+          "replacement_device": 6,
+          "api_abuse": 15,
+          "service_recovery": 7,
+          "automated_trading": 13,
+          "authorized_algo": 8,
+          "other": 8,
+          "hits": 36,
+          "uncredited": 29,
+          "reviews": 65
+        },
+        "profiles_allocated": {
+          "account_takeover": 6,
+          "replacement_device": 7,
+          "api_abuse": 13,
+          "service_recovery": 9,
+          "automated_trading": 12,
+          "authorized_algo": 9,
+          "other": 9,
+          "hits": 31,
+          "uncredited": 34,
+          "reviews": 65
+        }
+      }
+    }
+  },
+  "rounded": {
+    "events": 61102,
+    "sha256": "53aafdd6a247a3caed94c20018d147aa40bdbc293c9b5beb90b5717dab23b08b",
+    "scores": {
+      "review-5.1": {
+        "account_takeover": 6,
+        "replacement_device": 0,
+        "api_abuse": 17,
+        "service_recovery": 12,
+        "automated_trading": 15,
+        "authorized_algo": 14,
+        "other": 1,
+        "hits": 38,
+        "uncredited": 27,
+        "reviews": 65
+      },
+      "profiles": {
+        "account_takeover": 2,
+        "replacement_device": 1,
+        "api_abuse": 20,
+        "service_recovery": 19,
+        "automated_trading": 0,
+        "authorized_algo": 0,
+        "other": 23,
+        "hits": 22,
+        "uncredited": 43,
+        "reviews": 65
+      },
+      "profiles_forest": {
+        "account_takeover": 3,
+        "replacement_device": 1,
+        "api_abuse": 20,
+        "service_recovery": 19,
+        "automated_trading": 0,
+        "authorized_algo": 0,
+        "other": 22,
+        "hits": 23,
+        "uncredited": 42,
+        "reviews": 65
+      },
+      "review-5.1_allocated": {
+        "account_takeover": 6,
+        "replacement_device": 1,
+        "api_abuse": 16,
+        "service_recovery": 6,
+        "automated_trading": 10,
+        "authorized_algo": 11,
+        "other": 15,
+        "hits": 32,
+        "uncredited": 33,
+        "reviews": 65
+      },
+      "profiles_allocated": {
+        "account_takeover": 8,
+        "replacement_device": 3,
+        "api_abuse": 14,
+        "service_recovery": 8,
+        "automated_trading": 14,
+        "authorized_algo": 7,
+        "other": 11,
+        "hits": 36,
+        "uncredited": 29,
+        "reviews": 65
+      }
+    }
+  },
+  "original": {
+    "events": 59753,
+    "sha256": "1e2f912a9ff60300b5c1438762c01931ac49374b61ab8ad70b531507eda177e8",
+    "scores": {
+      "review-5.1": {
+        "account_takeover": 9,
+        "replacement_device": 5,
+        "api_abuse": 16,
+        "service_recovery": 8,
+        "automated_trading": 11,
+        "authorized_algo": 14,
+        "other": 2,
+        "hits": 36,
+        "uncredited": 29,
+        "reviews": 65
+      },
+      "profiles": {
+        "account_takeover": 9,
+        "replacement_device": 3,
+        "api_abuse": 15,
+        "service_recovery": 14,
+        "automated_trading": 12,
+        "authorized_algo": 10,
+        "other": 2,
+        "hits": 36,
+        "uncredited": 29,
+        "reviews": 65
+      },
+      "profiles_forest": {
+        "account_takeover": 9,
+        "replacement_device": 3,
+        "api_abuse": 15,
+        "service_recovery": 14,
+        "automated_trading": 12,
+        "authorized_algo": 10,
+        "other": 2,
+        "hits": 36,
+        "uncredited": 29,
+        "reviews": 65
+      },
+      "review-5.1_allocated": {
+        "account_takeover": 10,
+        "replacement_device": 5,
+        "api_abuse": 16,
+        "service_recovery": 6,
+        "automated_trading": 8,
+        "authorized_algo": 13,
+        "other": 7,
+        "hits": 34,
+        "uncredited": 31,
+        "reviews": 65
+      },
+      "profiles_allocated": {
+        "account_takeover": 9,
+        "replacement_device": 5,
+        "api_abuse": 15,
+        "service_recovery": 7,
+        "automated_trading": 11,
+        "authorized_algo": 10,
+        "other": 8,
+        "hits": 35,
+        "uncredited": 30,
+        "reviews": 65
+      }
+    }
+  },
+  "resampled": {
+    "events": 59753,
+    "sha256": "046c3e8fc8bbfd0ee82ea5d8d70ef854def2ed67e9afa7adc275f39f7af5eabc",
+    "scores": {
+      "review-5.1": {
+        "account_takeover": 9,
+        "replacement_device": 5,
+        "api_abuse": 16,
+        "service_recovery": 9,
+        "automated_trading": 10,
+        "authorized_algo": 13,
+        "other": 3,
+        "hits": 35,
+        "uncredited": 30,
+        "reviews": 65
+      },
+      "profiles": {
+        "account_takeover": 9,
+        "replacement_device": 4,
+        "api_abuse": 19,
+        "service_recovery": 18,
+        "automated_trading": 3,
+        "authorized_algo": 5,
+        "other": 7,
+        "hits": 31,
+        "uncredited": 34,
+        "reviews": 65
+      },
+      "profiles_forest": {
+        "account_takeover": 9,
+        "replacement_device": 4,
+        "api_abuse": 19,
+        "service_recovery": 17,
+        "automated_trading": 3,
+        "authorized_algo": 5,
+        "other": 8,
+        "hits": 31,
+        "uncredited": 34,
+        "reviews": 65
+      },
+      "review-5.1_allocated": {
+        "account_takeover": 10,
+        "replacement_device": 5,
+        "api_abuse": 16,
+        "service_recovery": 6,
+        "automated_trading": 9,
+        "authorized_algo": 12,
+        "other": 7,
+        "hits": 35,
+        "uncredited": 30,
+        "reviews": 65
+      },
+      "profiles_allocated": {
+        "account_takeover": 9,
+        "replacement_device": 4,
+        "api_abuse": 15,
+        "service_recovery": 7,
+        "automated_trading": 6,
+        "authorized_algo": 10,
+        "other": 14,
+        "hits": 30,
+        "uncredited": 35,
+        "reviews": 65
+      }
+    }
+  }
+}

@@ -62,7 +62,9 @@ a ₹136,981.50 order against a median peak of ₹23,158.17. Event 41361 was a
 takeover with a ₹99,366.96 order against ₹19,556.40. Both were on unseen
 devices and both were selected. This is a useful counterexample for a review.
 
-**Recommended next test.** Hold these scores fixed. In a separate controlled
+**Follow-up.** The [order verification study](ORDER_CHECKS.md) tested the
+workflow below. Accuracy against independently observed intent remains open.
+Hold these scores fixed. In a separate controlled
 study, measure what additional evidence a time-stamped, order-specific
 customer response contributes, including unavailable, late, incorrect and
 conflicting responses. Keep the original score and the verification outcome

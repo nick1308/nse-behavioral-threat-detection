@@ -23,6 +23,12 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+Try **Run simulation → Order verification · 5 tickets**. Inspect ticket 4
+for a customer dispute below the model threshold and ticket 5 for conflicting
+responses. [Panel demo, broker research and results](docs/ORDER_CHECKS.md).
+Responses are scripted in the simulation. The separate provider interface
+is disabled by default. There is no live broker connection.
+
 The [order-only takeover test](docs/TAKEOVER_STUDY.md) kept 498 API and
 automation reviews fixed on ten new populations. It gained 22 takeovers
 and lost 21. Results varied by population. The experimental ranker remains

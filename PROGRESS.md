@@ -8,11 +8,17 @@ Status checked on 2026-12-28. This is the living product-status page. Files in
 **Phase 9 validation · Phase 4 takeover revision open** `████████░░░░` 8 of 12 phases delivered.
 This counts phases. It does not estimate production readiness or remaining hours.
 
+**Order verification implemented and tested.** The [walkthrough](docs/ORDER_CHECKS.md)
+shows five response states and a dispute list independent of scores. On 60
+fresh histories crossed with six schedules, all 180 expected disputes stayed
+visible and no scores changed. This is a workflow result. A live provider
+and independently measured takeover detection remain open.
+
 The [takeover-only experiment](docs/TAKEOVER_STUDY.md) preserved 498
 non-order reviews. The candidate found 82/200 versus 81/200, won four
 of ten populations and regressed with missing devices and rounded clocks.
-Keep review-5.1 active. The next question is whether independent
-order-specific evidence would resolve ambiguous cases.
+Keep review-5.1 active. The next test requires independently recorded customer
+intent to measure the contribution of order-specific responses.
 
 The [broker simulation](docs/BROKER_STUDY.md) removes three artificial
 shortcuts. The existing engine found 98/180 scripted incidents and flagged

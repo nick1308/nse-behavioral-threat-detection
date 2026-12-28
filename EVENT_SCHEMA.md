@@ -41,6 +41,56 @@ scenario-dependent error rates and may be missing. They are solely for
 testing the mechanics of evidence delivery. Keep them outside model fitting,
 scoring and model acceptance. Operator confirmations remain separate.
 
+## Order response provider
+
+See [the walkthrough and experiment](docs/ORDER_CHECKS.md). Set a protected
+analyst key in `THREAT_DETECTION_API_KEY` and a distinct random provider
+key of at least 32 printable ASCII characters without spaces in
+`THREAT_DETECTION_VERIFIER_KEY`. Compose forwards both. The provider route
+is disabled by default. Keep keys outside Git. Never enter the provider
+key in the dashboard. Use a trusted local environment for this prototype.
+
+Submit the normalized order through scoring first. After independent
+customer contact, the provider sends `POST /v2/provider/order-responses`
+using its own bearer credential. Example for an already stored order follows.
+
+```json
+{
+  "reference": "contact-0007",
+  "channel": "registered_callback",
+  "outcome": "disputed",
+  "observed_at": "2026-05-12T10:04:50+05:30",
+  "order": {
+    "account_id": "local-01",
+    "session_id": "morning",
+    "event_id": "ticket-4",
+    "timestamp": "2026-05-12T10:00:04+05:30",
+    "event_type": "ORDER",
+    "symbol": "ITC",
+    "order_type": "buy",
+    "quantity": 3,
+    "price": 400,
+    "order_value": 1200
+  }
+}
+```
+
+The order must match the stored normalized event including the original
+timestamp string and optional fields. Provide instrument, side and value
+or price and quantity. Supported channels are `registered_callback` and
+`separate_app`. Outcomes are `confirmed`, `disputed` and `inconclusive`.
+Use an opaque unique provider reference up to 96 characters. Exclude
+contact details and recordings. Store at most 32 statements per order.
+Retries return `{"duplicate":true}`. Mismatched orders and conflicting
+references return 409. Invalid times and additional fields return 422.
+The service sets receipt time. Writes target only the submitted workspace.
+
+Use the analyst credential for `GET /v2/order-check?account=local-01&event=ticket-4`
+and `GET /v2/events?disputed=true`. The response history shows reported
+and received times. The event list preserves original scores and decisions.
+The summary exposes `order_responses` and `disputed_orders` separately.
+Simulation reads accept the existing demo and generation parameters.
+
 ## Optional session evidence in v2 responses
 
 An eligible order can return `session_evidence` as an output field.

@@ -18,7 +18,9 @@ def run():
         port = sock.getsockname()[1]
     key = secrets.token_urlsafe(32)
     project = "sentinel-test-" + secrets.token_hex(8)
-    env = dict(os.environ, SENTINEL_PORT=str(port), THREAT_DETECTION_API_KEY=key)
+    provider = secrets.token_urlsafe(32)
+    env = dict(os.environ, SENTINEL_PORT=str(port), THREAT_DETECTION_API_KEY=key,
+               THREAT_DETECTION_VERIFIER_KEY=provider)
     root = Path(__file__).resolve().parents[2]
     env["SENTINEL_APPROVAL_FILE"] = str(root/"tests/browser/approvals.json")
 
@@ -29,7 +31,8 @@ def run():
 
     def browser(mode):
         subprocess.run(["node", "tests/browser/deployment.cjs", mode],
-                       env=env, cwd=root, check=True, timeout=100)
+                       env={k: v for k, v in env.items() if k != "THREAT_DETECTION_VERIFIER_KEY"},
+                       cwd=root, check=True, timeout=100)
 
     try:
         compose("up", "--build", "-d", "--wait", "--wait-timeout", "120")
@@ -41,6 +44,19 @@ def run():
             client.headers["Authorization"] = "Bearer " + key
             assert client.get("/v2/summary").json()["events"] == 0
             exercise(client, browser, compose)
+            order = dict(account_id="desk-2", event_id="trade", session_id="morning", event_type="ORDER",
+                         timestamp="2026-01-05T10:00:00+05:30", order_type="buy", symbol="ITC",
+                         quantity=3, price=400)
+            original = client.post("/v2/score", json=order).raise_for_status().json()
+            answer = dict(reference="test-callback", order=order, outcome="disputed",
+                          channel="registered_callback", observed_at="2026-01-05T10:02:00+05:30")
+            endpoint = "/v2/provider/order-responses"
+            assert client.post(endpoint, json=answer).status_code == 401
+            assert client.post(endpoint, headers={"Authorization": "Bearer " + provider},
+                               json=answer).raise_for_status().json() == {"duplicate": False}
+            assert client.get("/v2/events?disputed=true").json()["total"] == 1
+            assert client.post("/v2/score", json=order).json() == dict(original, duplicate=True)
+            print("PASS separate provider authorization and independent order dispute")
     finally:
         # Only the random test project and its own unnamed-by-user volume.
         compose("down", "--volumes", "--rmi", "local")

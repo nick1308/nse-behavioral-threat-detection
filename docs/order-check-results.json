@@ -1,0 +1,30 @@
+{
+  "actual_flags": 180,
+  "expected_flags": 180,
+  "flagged_below_model_cutoff": 144,
+  "histories": 60,
+  "projections": 1080,
+  "schedules_per_history": 6,
+  "sibling_checks": 360,
+  "states_by_second": {
+    "0": {
+      "unavailable": 360
+    },
+    "120": {
+      "confirmed": 120,
+      "disputed": 60,
+      "inconclusive": 60,
+      "unavailable": 120
+    },
+    "600": {
+      "confirmed": 60,
+      "conflicting": 60,
+      "disputed": 120,
+      "inconclusive": 60,
+      "unavailable": 60
+    }
+  },
+  "stream_sha256": "aa1980a43f5563e7acaab25a79c9cef444f3bc32a31db6975e6989c79f4ce577",
+  "trials": 360,
+  "unchanged_trials": 360
+}

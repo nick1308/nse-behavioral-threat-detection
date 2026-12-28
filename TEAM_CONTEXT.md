@@ -25,6 +25,12 @@ completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
 
+- **Order verification** · Use [the five-ticket walkthrough](docs/ORDER_CHECKS.md).
+  Responses enter through a provider-only route and stay outside scoring.
+  Both demo and validation responses are scripted. Seeds 28501–28560 are
+  now known. The 180 dispute flags measure workflow behavior only. Keep
+  the provider key separate from the analyst dashboard and repository.
+
 - **Takeover follow-up** · Read the [order-only study](docs/TAKEOVER_STUDY.md).
   The candidate gained 22 cases and lost 21. All 498 primary API and
   automation winners were retained. The acceptance rule failed. Keep

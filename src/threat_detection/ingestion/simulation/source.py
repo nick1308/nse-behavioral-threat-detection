@@ -215,6 +215,11 @@ class BrokerageEventSource(EventSource):
         self.plan = schedule(config, self.profiles)
 
     def records(self) -> Iterator[Record]:
+        session_type = Session
+        if self.config.broker_context:
+            from .broker import BrokerSession
+
+            session_type = BrokerSession
         books = {p.account_id: Portfolio(opening_cash(p)) for p in self.profiles}
         for market in market_days(self.days, self.config.seed, self.config.volatile_days):
             batch = []
@@ -227,7 +232,7 @@ class BrokerageEventSource(EventSource):
                         continue
                     if Random(f"browse/{profile.account_id}/{market.day}").random() >= 0.05:
                         continue
-                session = Session(profile, market, books[profile.account_id], self.config)
+                session = session_type(profile, market, books[profile.account_id], self.config)
                 batch.extend(session.generate(trading, self.plan.get((profile.account_id, market.day))))
             yield from sorted(batch, key=lambda record: record.at)
 

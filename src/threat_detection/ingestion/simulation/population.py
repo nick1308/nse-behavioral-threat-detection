@@ -25,6 +25,7 @@ class SimulationConfig:
     controls: int = 0
     second_precision: bool = False
     omit_devices: bool = False
+    broker_context: bool = False
 
     def __post_init__(self):
         if self.accounts < 1 or self.newcomers < 0 or self.returning < 0:

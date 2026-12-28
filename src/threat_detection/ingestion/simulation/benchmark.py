@@ -8,11 +8,14 @@ from pathlib import Path
 from typing import TextIO
 
 from .market import CLOSE, OPEN
+from .broker import simulated_check
 from .population import SimulationConfig
 from .source import BrokerageEventSource, opening_cash
 
 # Distinct seeds partition account IDs and market paths. Same calendar throughout.
 PRESETS = {
+    "broker": SimulationConfig(accounts=500, seed=27001, incidents=60, controls=60,
+                               broker_context=True, volatile_days=frozenset({date(2026, 1, 20)})),
     "train": SimulationConfig(accounts=500, seed=107),
     "calibration": SimulationConfig(accounts=250, seed=208),
     "development": SimulationConfig(accounts=50, seed=43, incidents=6, controls=6),
@@ -25,7 +28,8 @@ PRESETS = {
 
 
 def audit(source: BrokerageEventSource, events: TextIO | None = None,
-          truth: TextIO | None = None, ledger: TextIO | None = None) -> dict:
+          truth: TextIO | None = None, ledger: TextIO | None = None,
+          checks: TextIO | None = None) -> dict:
     """Stream through the records and independently reconcile fill deltas and days."""
     cash = {p.account_id: opening_cash(p) for p in source.profiles}
     positions = Counter()
@@ -33,6 +37,11 @@ def audit(source: BrokerageEventSource, events: TextIO | None = None,
     observations, outcomes, cases = Counter(), Counter(), {}
     orders = {}
     event_ids = set()
+    failed_requests = {}
+    cancelled = {}
+    checked = set()
+    replies = []
+    retry_count = 0
     current_day = None
     previous = None
     for record in source.records():
@@ -48,6 +57,8 @@ def audit(source: BrokerageEventSource, events: TextIO | None = None,
                 raise ValueError("Unclosed orders at end of session")
             current_day = at.date()
             event_ids.clear()
+            failed_requests.clear()
+            checked.clear()
         event = record.event
         if event is not None:
             if event.account_id != a or event.session_id != record.session_id:
@@ -56,6 +67,30 @@ def audit(source: BrokerageEventSource, events: TextIO | None = None,
                 raise ValueError("Duplicate event ID within a trading day")
             event_ids.add(event.event_id)
             observations[event.event_type] += 1
+            if source.config.broker_context:
+                if not event.broker:
+                    raise ValueError("Missing broker observation")
+                if event.event_type == "API_REQUEST":
+                    key = (a, event.session_id, event.client_id, event.method, event.endpoint)
+                    if event.broker.retry_of:
+                        if failed_requests.get(event.broker.retry_of) != key:
+                            raise ValueError("Invalid retry link")
+                        retry_count += 1
+                    if event.status_code in (429, 503):
+                        failed_requests[event.event_id] = key
+                if event.event_type == "CANCEL_ORDER":
+                    original = cancelled.pop(event.original_order_id, None)
+                    if (not original or original.broker != event.broker or original.client_id != event.client_id
+                            or original.account_id != a or original.session_id != event.session_id):
+                        raise ValueError("Cancellation context differs from order")
+                scope = (a, event.session_id, event.event_type, event.broker.strategy_ref)
+                if scope not in checked and event.success is not False:
+                    checked.add(scope)
+                    check = simulated_check(record)
+                    if check:
+                        if not check.applies_to(event, check.available_at):
+                            raise ValueError("Invalid check reference")
+                        replies.append(check)
             if event.event_type == "ORDER":
                 orders[event.event_id] = (event, event.quantity, 0)
             if events:
@@ -97,9 +132,11 @@ def audit(source: BrokerageEventSource, events: TextIO | None = None,
         if ledger:
             ledger.write(json.dumps({"at": at.isoformat(), "account_id": a, **asdict(update)}) + "\n")
         if update.status in ("completed", "cancelled", "rejected"):
+            if source.config.broker_context and update.status == "cancelled":
+                cancelled[update.order_id] = order
             del orders[update.order_id]
 
-    if orders or set(cases) != {c.case_id for c in source.plan.values()}:
+    if orders or cancelled or set(cases) != {c.case_id for c in source.plan.values()}:
         raise ValueError("Incomplete orders or case coverage")
     frequencies = defaultdict(Counter)
     for p in source.profiles:
@@ -109,7 +146,11 @@ def audit(source: BrokerageEventSource, events: TextIO | None = None,
             counts = Counter(day.strftime("%Y-%m") for day in traded[p.account_id])
             for month, count in counts.items():
                 frequencies[month][count] += 1
+    if checks is not None:
+        for check in sorted(replies, key=lambda item: item.available_at):
+            checks.write(check.model_dump_json() + "\n")
     return {
+        **({"checks": len(replies), "retry_links": retry_count} if source.config.broker_context else {}),
         "accounts": len(source.profiles),
         "trading_days": len(source.days),
         "events": observations.total(),
@@ -130,10 +171,15 @@ def export(source: BrokerageEventSource, destination: Path) -> dict:
         (destination / "truth.jsonl").open("w", encoding="utf-8") as truth,
         (destination / "ledger.jsonl").open("w", encoding="utf-8") as ledger,
     ):
-        report = audit(source, events, truth, ledger)
+        if source.config.broker_context:
+            with (destination / "checks.jsonl").open("w", encoding="utf-8") as checks:
+                report = audit(source, events, truth, ledger, checks)
+        else:
+            report = audit(source, events, truth, ledger)
     config = asdict(source.config)
     config["volatile_days"] = sorted(config["volatile_days"])
-    manifest = {"format_version": 1, "config": config, "summary": report}
+    manifest = {"format_version": 2 if source.config.broker_context else 1,
+                "config": config, "summary": report}
     (destination / "manifest.json").write_text(
         json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8"
     )

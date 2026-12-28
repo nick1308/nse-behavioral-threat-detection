@@ -172,6 +172,18 @@ async function scenario(browser) {
   await visible('550');
   await page.setViewportSize({width:1440,height:900});
   await click('#run');
+  await page.selectOption('#preset','broker');
+  await click('#simulation .primary');
+  await page.getByText('58,797',{exact:true}).waitFor({timeout:60000});
+  await click('nav [data-view=events]');
+  await visible('58,797 results');
+  await click(first);
+  await visible('Broker observations');
+  await visible('Access path');
+  assert.doesNotMatch(await page.innerText('dialog'),/case_id|is_attack|attack_type|scenario|available_at/);
+  await close();
+  console.log('PASS broker activity replay and event observations');
+  await click('#run');
   await page.selectOption('#preset','session');
   await click('#simulation .primary');
   await visible('2 results');

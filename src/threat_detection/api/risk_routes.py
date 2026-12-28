@@ -203,7 +203,7 @@ def risk_router(normalize_source):
             return [by_position[i] for i in range(len(events))]
 
     @router.post("/demo/replay")
-    def replay(preset: Literal["development", "demo", "stress", "session"] = "development",
+    def replay(preset: Literal["development", "demo", "stress", "session", "broker"] = "development",
                if_empty: bool = False, generation: str | None = None):
         with _errors():
             return workspace().replay(preset, if_empty=if_empty, generation=generation)

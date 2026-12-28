@@ -22,7 +22,10 @@ SEEDS = range(9601, 9606)
 def fingerprint(samples):
     digest = sha256()
     for seed, group, depth, prior, arms in samples:
-        line = [seed, group, depth, [[e.model_dump() for e in stream] for stream in [prior, *arms]]]
+        # May predates the optional broker observation. Retain every populated field.
+        streams = [[e.model_dump(exclude={"broker"} if e.broker is None else set())
+                    for e in stream] for stream in [prior, *arms]]
+        line = [seed, group, depth, streams]
         digest.update(json.dumps(line, sort_keys=True, separators=(",", ":")).encode()+b"\n")
     return digest.hexdigest()
 

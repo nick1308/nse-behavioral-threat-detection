@@ -33,9 +33,9 @@ def schedule(config: SimulationConfig, profiles: tuple[Profile, ...]) -> dict[tu
     for index, incident in specs:
         name = PAIRS[index][0 if incident else 1]
         for p in candidates:
-            if name == "authorized_algo" and p.channel != "algo":
+            if not config.broker_context and name == "authorized_algo" and p.channel != "algo":
                 continue
-            if name == "automated_trading" and p.channel == "algo":
+            if not config.broker_context and name == "automated_trading" and p.channel == "algo":
                 continue
             break
         else:

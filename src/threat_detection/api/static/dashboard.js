@@ -52,7 +52,7 @@ const views = {
   events:['Event log','Event log','Scored events']
 };
 const presets = {demo:'Standard · 500 accounts',development:'Quick · 50 accounts',stress:'Stress · 550 accounts',
-  session:'Session comparison · 2 accounts'};
+  session:'Session comparison · 2 accounts',broker:'Broker activity · 500 accounts'};
 const tag = s => `<span class="tag ${esc(s)}">${statuses[s]}</span>`;
 const glyph = ([name,tone,tint,key]) => `<i class="glyph" style="--tone:${tone};--tint:${tint}">${svgIcon(key)}</i>`;
 const pair = (label,value) => `<div class="pair"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
@@ -439,11 +439,24 @@ function sessionEvidence(s) {
       <p>Gross order value submitted within ten minutes of login on this device. Cancellations do not subtract from it. Fills are unknown. A signal needs at least two qualifying orders, a total at least three times the session median and four scaled median absolute deviations above it, plus identity evidence. The active score stays unchanged.</p>
     </details></section>`;
 }
+function brokerEvidence(context) {
+  if(!context)return '';
+  const notice=context.device_notice_sent;
+  return '<section aria-label="Broker observations"><h3>Broker observations</h3>'+
+    pair('Access path',title(context.access_path))+
+    (context.auth_method?pair('Sign-in',context.auth_method.toUpperCase()):'')+
+    (notice===undefined?'':pair('Device notification',notice?'Sent':'Not sent'))+
+    (context.status_code?pair('HTTP response',String(context.status_code)):'')+
+    (context.retry_of?pair('Retry of event',context.retry_of):'')+
+    (context.strategy_ref?pair('Declared strategy',context.strategy_ref):'')+
+    '<p>These observations describe activity. Authorization requires independent verification.</p></section>';
+}
 function evidence(r) {
   const trace=r.trace;
   return `<div class="evidence"><div class="pair"><b>${r.review?'Review required':'Below review threshold'}</b>${risk(r.risk_score)}</div>
     <p>${esc(r.explanation)}</p></div>
     ${sessionEvidence(r.session_evidence)}
+    ${brokerEvidence(r.broker_observation)}
     ${pair('Event',title(r.event_type)+' · '+full(r.timestamp)+' IST')}
     ${r.symbol?pair('Instrument',r.symbol):''}
     ${pair('Evidence quality',title(r.confidence))}
@@ -547,7 +560,7 @@ function sourceDialog() {
     <div class="actions"><button class="btn primary">Open workspace</button></div></form>`);
 }
 function simulation() {
-  modal('Synthetic activity','Run simulation',`<p>Replay normalized activity through the risk engine. The stress run includes missing device information and rounded timestamps. Session comparison shows two accounts submitting identical orders after different sign-ins.</p>
+  modal('Synthetic activity','Run simulation',`<p>Broker activity includes device notices, API retries and declared trading strategies. Stress includes missing devices and rounded timestamps. Session comparison replays identical orders after different sign-ins.</p>
     <form id="simulation"><label for="preset">Population</label><select id="preset">${options(presets,snapshot?.preset||'demo')}</select>
     <div class="notice">This replaces the shared simulation, including demo notes and decisions in other tabs. Submitted data stays separate.</div>
     <div class="actions"><button type="button" class="btn" data-do="close">Cancel</button><button class="btn primary">${icon('play')}Run simulation</button></div></form>`);

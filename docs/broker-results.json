@@ -1,0 +1,629 @@
+{
+  "model": "synthetic-forest-107-208-v1",
+  "policy": "review-5.1",
+  "runs": {
+    "27001": {
+      "audit": {
+        "accounts": 500,
+        "cases": {
+          "account_takeover": 20,
+          "api_abuse": 20,
+          "authorized_algo": 20,
+          "automated_trading": 20,
+          "replacement_device": 20,
+          "service_recovery": 20
+        },
+        "checks": 1925,
+        "event_types": {
+          "API_REQUEST": 11684,
+          "CANCEL_ORDER": 2984,
+          "LOGIN": 7056,
+          "LOGOUT": 6682,
+          "ORDER": 16992,
+          "PASSWORD_CHANGE": 8,
+          "VIEW_STOCK": 13391
+        },
+        "events": 58797,
+        "monthly_active_days": {
+          "2025-11": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          },
+          "2025-12": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "5": 32,
+            "6": 22,
+            "7": 17,
+            "8": 12,
+            "9": 11,
+            "10": 8,
+            "11": 7,
+            "13": 6,
+            "14": 5,
+            "15": 4,
+            "16": 4,
+            "17": 4,
+            "19": 3,
+            "20": 4,
+            "21": 3,
+            "22": 6
+          },
+          "2026-01": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          }
+        },
+        "order_updates": {
+          "cancelled": 2984,
+          "completed": 13111,
+          "modified": 2223,
+          "open": 16095,
+          "partial": 3625,
+          "rejected": 897
+        },
+        "retry_links": 205,
+        "trading_days": 60
+      },
+      "observations": {
+        "cases_with_observation": {
+          "account_takeover": {
+            "mfa": 15,
+            "missing_declaration": 3,
+            "notice": 10,
+            "password": 5,
+            "profile_algo": 1,
+            "profile_api": 1,
+            "profile_manual": 18
+          },
+          "api_abuse": {
+            "http_200": 20,
+            "http_429": 18,
+            "http_503": 12,
+            "profile_algo": 3,
+            "profile_api": 4,
+            "profile_manual": 13,
+            "retry": 17
+          },
+          "authorized_algo": {
+            "declared": 16,
+            "missing_declaration": 4,
+            "profile_algo": 1,
+            "profile_api": 5,
+            "profile_manual": 14
+          },
+          "automated_trading": {
+            "declared": 11,
+            "missing_declaration": 9,
+            "profile_algo": 2,
+            "profile_api": 2,
+            "profile_manual": 16
+          },
+          "replacement_device": {
+            "mfa": 14,
+            "missing_declaration": 6,
+            "notice": 9,
+            "password": 6,
+            "profile_algo": 3,
+            "profile_api": 2,
+            "profile_manual": 15
+          },
+          "service_recovery": {
+            "http_200": 20,
+            "http_429": 14,
+            "http_503": 18,
+            "profile_algo": 5,
+            "profile_api": 4,
+            "profile_manual": 11,
+            "retry": 19
+          }
+        },
+        "event_sha256": "864d554e1232707050482ddd8d58cdcd78009564473b04e69f0f7c26a2aff59d",
+        "median_cancel_ms": {
+          "account_takeover": 14389.0,
+          "authorized_algo": 1801.0,
+          "automated_trading": 1107.5,
+          "replacement_device": 11824.5
+        }
+      },
+      "scores": {
+        "active_days": 6682,
+        "alerts": 376,
+        "by_type": {
+          "account_takeover": {
+            "hits": 5,
+            "total": 20
+          },
+          "api_abuse": {
+            "hits": 14,
+            "total": 20
+          },
+          "authorized_algo": {
+            "hits": 17,
+            "total": 20
+          },
+          "automated_trading": {
+            "hits": 15,
+            "total": 20
+          },
+          "replacement_device": {
+            "hits": 6,
+            "total": 20
+          },
+          "service_recovery": {
+            "hits": 7,
+            "total": 20
+          }
+        },
+        "controls": 60,
+        "controls_flagged": 30,
+        "correct_pattern_hits": 34,
+        "duplicates_suppressed": 308,
+        "event_fpr": 0.0029116846421556805,
+        "events": 58797,
+        "explanation_coverage": 1.0,
+        "false_accounts": 34,
+        "false_alerts": 169,
+        "false_reviews": 34,
+        "false_reviews_per_1000": 5.088296917090691,
+        "hits": 34,
+        "incidents": 60,
+        "mean_delay_seconds": 35.54602941176471,
+        "precision_at_10": 0.5,
+        "review_precision": 0.5,
+        "reviews": 68,
+        "reviews_per_1000": 10.176593834181382
+      }
+    },
+    "27002": {
+      "audit": {
+        "accounts": 500,
+        "cases": {
+          "account_takeover": 20,
+          "api_abuse": 20,
+          "authorized_algo": 20,
+          "automated_trading": 20,
+          "replacement_device": 20,
+          "service_recovery": 20
+        },
+        "checks": 2301,
+        "event_types": {
+          "API_REQUEST": 13371,
+          "CANCEL_ORDER": 3218,
+          "LOGIN": 7148,
+          "LOGOUT": 6774,
+          "ORDER": 17108,
+          "PASSWORD_CHANGE": 13,
+          "VIEW_STOCK": 13499
+        },
+        "events": 61131,
+        "monthly_active_days": {
+          "2025-11": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          },
+          "2025-12": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "5": 32,
+            "6": 22,
+            "7": 17,
+            "8": 12,
+            "9": 11,
+            "10": 8,
+            "11": 7,
+            "13": 6,
+            "14": 5,
+            "15": 4,
+            "16": 4,
+            "17": 4,
+            "19": 3,
+            "20": 4,
+            "21": 3,
+            "22": 6
+          },
+          "2026-01": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          }
+        },
+        "order_updates": {
+          "cancelled": 3218,
+          "completed": 12960,
+          "modified": 2111,
+          "open": 16178,
+          "partial": 3683,
+          "rejected": 930
+        },
+        "retry_links": 213,
+        "trading_days": 60
+      },
+      "observations": {
+        "cases_with_observation": {
+          "account_takeover": {
+            "mfa": 14,
+            "missing_declaration": 3,
+            "notice": 13,
+            "password": 6,
+            "profile_algo": 3,
+            "profile_api": 4,
+            "profile_manual": 13
+          },
+          "api_abuse": {
+            "http_200": 20,
+            "http_429": 14,
+            "http_503": 15,
+            "profile_algo": 1,
+            "profile_api": 4,
+            "profile_manual": 15,
+            "retry": 17
+          },
+          "authorized_algo": {
+            "declared": 12,
+            "missing_declaration": 8,
+            "profile_algo": 2,
+            "profile_api": 2,
+            "profile_manual": 16
+          },
+          "automated_trading": {
+            "declared": 10,
+            "missing_declaration": 10,
+            "profile_api": 2,
+            "profile_manual": 18
+          },
+          "replacement_device": {
+            "mfa": 16,
+            "missing_declaration": 4,
+            "notice": 10,
+            "password": 4,
+            "profile_algo": 2,
+            "profile_api": 2,
+            "profile_manual": 16
+          },
+          "service_recovery": {
+            "http_200": 20,
+            "http_429": 15,
+            "http_503": 20,
+            "profile_algo": 2,
+            "profile_api": 4,
+            "profile_manual": 14,
+            "retry": 20
+          }
+        },
+        "event_sha256": "4b7e17a4a6d38ebffb29d1a612e37e660c06adeb275113c898bb965e91a15025",
+        "median_cancel_ms": {
+          "account_takeover": 6296.0,
+          "authorized_algo": 1018.5,
+          "automated_trading": 1390.0,
+          "replacement_device": 12200.0
+        }
+      },
+      "scores": {
+        "active_days": 6774,
+        "alerts": 384,
+        "by_type": {
+          "account_takeover": {
+            "hits": 4,
+            "total": 20
+          },
+          "api_abuse": {
+            "hits": 15,
+            "total": 20
+          },
+          "authorized_algo": {
+            "hits": 16,
+            "total": 20
+          },
+          "automated_trading": {
+            "hits": 10,
+            "total": 20
+          },
+          "replacement_device": {
+            "hits": 3,
+            "total": 20
+          },
+          "service_recovery": {
+            "hits": 8,
+            "total": 20
+          }
+        },
+        "controls": 60,
+        "controls_flagged": 27,
+        "correct_pattern_hits": 29,
+        "duplicates_suppressed": 326,
+        "event_fpr": 0.001937374774386912,
+        "events": 61131,
+        "explanation_coverage": 1.0,
+        "false_accounts": 29,
+        "false_alerts": 117,
+        "false_reviews": 29,
+        "false_reviews_per_1000": 4.281074697372306,
+        "hits": 29,
+        "incidents": 60,
+        "mean_delay_seconds": 30.389137931034483,
+        "precision_at_10": 0.8,
+        "review_precision": 0.5,
+        "reviews": 58,
+        "reviews_per_1000": 8.562149394744612
+      }
+    },
+    "27003": {
+      "audit": {
+        "accounts": 500,
+        "cases": {
+          "account_takeover": 20,
+          "api_abuse": 20,
+          "authorized_algo": 20,
+          "automated_trading": 20,
+          "replacement_device": 20,
+          "service_recovery": 20
+        },
+        "checks": 2255,
+        "event_types": {
+          "API_REQUEST": 13590,
+          "CANCEL_ORDER": 3166,
+          "LOGIN": 7164,
+          "LOGOUT": 6788,
+          "ORDER": 17008,
+          "PASSWORD_CHANGE": 8,
+          "VIEW_STOCK": 13645
+        },
+        "events": 61369,
+        "monthly_active_days": {
+          "2025-11": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          },
+          "2025-12": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "5": 32,
+            "6": 22,
+            "7": 17,
+            "8": 12,
+            "9": 11,
+            "10": 8,
+            "11": 7,
+            "13": 6,
+            "14": 5,
+            "15": 4,
+            "16": 4,
+            "17": 4,
+            "19": 3,
+            "20": 4,
+            "21": 3,
+            "22": 6
+          },
+          "2026-01": {
+            "1": 213,
+            "2": 90,
+            "3": 49,
+            "4": 32,
+            "5": 22,
+            "6": 17,
+            "7": 12,
+            "8": 11,
+            "9": 8,
+            "10": 7,
+            "11": 6,
+            "12": 5,
+            "13": 4,
+            "14": 4,
+            "15": 4,
+            "16": 3,
+            "17": 4,
+            "18": 3,
+            "19": 6
+          }
+        },
+        "order_updates": {
+          "cancelled": 3166,
+          "completed": 12936,
+          "modified": 2194,
+          "open": 16102,
+          "partial": 3575,
+          "rejected": 906
+        },
+        "retry_links": 195,
+        "trading_days": 60
+      },
+      "observations": {
+        "cases_with_observation": {
+          "account_takeover": {
+            "mfa": 14,
+            "missing_declaration": 4,
+            "notice": 7,
+            "password": 6,
+            "profile_algo": 1,
+            "profile_api": 4,
+            "profile_manual": 15
+          },
+          "api_abuse": {
+            "http_200": 20,
+            "http_429": 18,
+            "http_503": 15,
+            "profile_algo": 2,
+            "profile_api": 4,
+            "profile_manual": 14,
+            "retry": 17
+          },
+          "authorized_algo": {
+            "declared": 11,
+            "missing_declaration": 9,
+            "profile_algo": 4,
+            "profile_api": 3,
+            "profile_manual": 13
+          },
+          "automated_trading": {
+            "declared": 14,
+            "missing_declaration": 6,
+            "profile_algo": 1,
+            "profile_api": 3,
+            "profile_manual": 16
+          },
+          "replacement_device": {
+            "mfa": 16,
+            "missing_declaration": 2,
+            "notice": 11,
+            "password": 4,
+            "profile_algo": 3,
+            "profile_api": 2,
+            "profile_manual": 15
+          },
+          "service_recovery": {
+            "http_200": 20,
+            "http_429": 16,
+            "http_503": 16,
+            "profile_algo": 2,
+            "profile_api": 2,
+            "profile_manual": 16,
+            "retry": 19
+          }
+        },
+        "event_sha256": "15848b50bdb198913bd57c91decea60b9629c6a93cd59e96252d8131dc11b0f3",
+        "median_cancel_ms": {
+          "account_takeover": 11871.0,
+          "authorized_algo": 1383.0,
+          "automated_trading": 1438.5,
+          "replacement_device": 7586.0
+        }
+      },
+      "scores": {
+        "active_days": 6788,
+        "alerts": 400,
+        "by_type": {
+          "account_takeover": {
+            "hits": 5,
+            "total": 20
+          },
+          "api_abuse": {
+            "hits": 14,
+            "total": 20
+          },
+          "authorized_algo": {
+            "hits": 14,
+            "total": 20
+          },
+          "automated_trading": {
+            "hits": 16,
+            "total": 20
+          },
+          "replacement_device": {
+            "hits": 8,
+            "total": 20
+          },
+          "service_recovery": {
+            "hits": 10,
+            "total": 20
+          }
+        },
+        "controls": 60,
+        "controls_flagged": 32,
+        "correct_pattern_hits": 35,
+        "duplicates_suppressed": 329,
+        "event_fpr": 0.0027727805377213686,
+        "events": 61369,
+        "explanation_coverage": 1.0,
+        "false_accounts": 36,
+        "false_alerts": 168,
+        "false_reviews": 36,
+        "false_reviews_per_1000": 5.303476723629935,
+        "hits": 35,
+        "incidents": 60,
+        "mean_delay_seconds": 34.23902857142857,
+        "precision_at_10": 0.7,
+        "review_precision": 0.49295774647887325,
+        "reviews": 71,
+        "reviews_per_1000": 10.459634649381261
+      }
+    }
+  }
+}

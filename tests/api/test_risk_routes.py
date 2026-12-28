@@ -37,6 +37,25 @@ def event(i=0, kind="ORDER", **changes):
                 **changes)
 
 
+def test_broker_observations_are_descriptive_and_cannot_supply_approvals(workspace):
+    login = event(0, "LOGIN", success=True, auth_method="mfa",
+                  broker={"access_path": "app", "device_notice_sent": True})
+    order = event(1, order_value=1900, client_id="desk",
+                  broker={"access_path": "api", "strategy_ref": "desk-1"})
+    blocked = dict(order, broker={**order["broker"], "outcome": "confirmed"})
+    assert client.post("/v2/score/batch", json=[login, blocked]).status_code == 422
+    assert client.get("/v2/summary").json()["events"] == 0
+    scored = client.post("/v2/score/batch", json=[order, login]).raise_for_status().json()
+    assert scored[0]["broker_observation"] == order["broker"]
+    assert scored[0]["confirmation"] is None
+    assert scored[1]["broker_observation"]["device_notice_sent"]
+    assert client.post("/v2/score", json=order).json()["duplicate"]
+    assert client.post("/v2/score", json=dict(order, broker={"access_path": "web"})).status_code == 409
+    saved = client.get("/v2/events").json()["events"]
+    assert saved[0]["broker_observation"] == order["broker"]
+    assert "device_id" not in saved[1] and "client_id" not in saved[0]
+
+
 def test_isolated_demo_repeatability_and_investigation_flow(workspace):
     assert not client.get("/v2/summary").json()["model_ready"]
     assert client.post("/v2/model/prepare").json()["calibration_days"] > 0

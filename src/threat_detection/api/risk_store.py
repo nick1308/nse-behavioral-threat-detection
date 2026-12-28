@@ -166,6 +166,13 @@ class RiskStore:
                           review=decision.review, **asdict(decision))
             if session is not None:
                 record["session_evidence"] = session
+            if event.broker is not None:
+                context = event.broker.model_dump(exclude_none=True)
+                if event.event_type == "API_REQUEST":
+                    context["status_code"] = event.status_code
+                if event.event_type == "LOGIN":
+                    context["auth_method"] = event.auth_method
+                record["broker_observation"] = context
             if baseline.trace is not None:
                 trace = baseline.trace
                 # Hold the cutoff and the operator context fixed, including policy overrides.

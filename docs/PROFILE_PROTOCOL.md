@@ -32,3 +32,17 @@ comparison. The final cutoff is unknowable at event time. No claim about live al
 * Fresh seeds check sampling variation only. Also test hand-built contrary cases,
   incomplete evidence, mismatched links and indistinguishable observations.
   A genuine effectiveness claim needs independently adjudicated broker data.
+
+## Development record before opening the reserved runs
+
+Seed 28103 supplied 61,075 events. A 10-second API count and a cancellation
+score giving relatively little weight to dispersion yielded 31 hits versus
+38 for review-5.1 (33 with the extra forest). Eight profile reviews were
+outside matched cases. Inspection showed ordinary bursts competing with
+sustained traffic. Added 60-second volume alongside 10-second activity,
+discounted the fraction of requests explained by service failures or
+matching retries once per request, and increased the penalty for irregular
+cancellations. Profiles reached 34, including 16 API incidents but also
+13 recoveries. The forest variant reached 34. The incumbent remained at 38.
+Stop tuning here. Keep all three families and the original decision rule.
+These are heuristic priorities. No probability interpretation is justified.

@@ -55,6 +55,17 @@ def read_day(rows, day, symbols=SYMBOLS, *, price_field="ClsPric"):
     return prices
 
 
+def sampled_lifetimes(folder):
+    """Return observed submission-to-deletion times in milliseconds, before clipping."""
+    samples = []
+    for ticker, path in zip(TICKERS, archives(folder)[-len(TICKERS):], strict=True):
+        name = f"{ticker}_2012-06-21_34200000_57600000_message_1.csv"
+        with ZipFile(path) as archive, archive.open(name) as stream:
+            observations = matched(csv.reader(TextIOWrapper(stream, encoding="ascii")))
+        samples.extend(round(1000*(end-start), 6) for start, end, _ in observations)
+    return samples
+
+
 def matched(rows):
     pending = {}
     pairs = []

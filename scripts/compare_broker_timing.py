@@ -1,17 +1,14 @@
 """Compare cancellation lifetimes with existing LOBSTER samples. No incident labels inferred."""
-import csv
 from dataclasses import replace
-from io import TextIOWrapper
 import json
 from math import ceil
 from pathlib import Path
 from statistics import median
-from zipfile import ZipFile
 
 from threat_detection.detection.risk import shared_model
 from threat_detection.evaluation.broker_study import SEEDS
 from threat_detection.evaluation.phase5 import replay
-from threat_detection.evaluation.phase9 import TICKERS, archives, matched
+from threat_detection.evaluation.phase9 import sampled_lifetimes
 from threat_detection.ingestion.simulation.benchmark import PRESETS, BrokerageEventSource, audit
 
 
@@ -23,12 +20,7 @@ def distribution(milliseconds):
 
 
 def compare(folder):
-    samples = []
-    for ticker, path in zip(TICKERS, archives(folder)[-len(TICKERS):], strict=True):
-        name = f"{ticker}_2012-06-21_34200000_57600000_message_1.csv"
-        with ZipFile(path) as archive, archive.open(name) as stream:
-            observations = matched(csv.reader(TextIOWrapper(stream, encoding="ascii")))
-        samples.extend(round(1000*(end-start), 6) for start, end, _ in observations)
+    samples = sampled_lifetimes(folder)
     # Quantize to our event clock. Long tails can exceed a serial session.
     lifetimes = tuple(max(1, round(t)) for t in samples if t <= 60000)
     simulated = []

@@ -16,8 +16,8 @@ from threat_detection.ingestion.simulation.benchmark import BrokerageEventSource
 CHECK_SEEDS = (501, 502, 503, 504, 505)
 
 
-def replay(config, model, *, examples=False):
-    source = BrokerageEventSource(config)
+def replay(config, model, *, examples=False, lifetime_sample=()):
+    source = BrokerageEventSource(config, lifetime_sample=lifetime_sample)
     store = RiskStore(":memory:")
     rows = {"baseline": [], "candidate": []}
     cases = {}

@@ -1,0 +1,107 @@
+{
+  "lobster": {
+    "count": 354861,
+    "median_ms": 20.33,
+    "p95_ms": 31886.571,
+    "under_100ms": 196827
+  },
+  "broker_simulation": {
+    "count": 9368,
+    "median_ms": 8802.0,
+    "p95_ms": 17411.0,
+    "under_100ms": 0
+  },
+  "automation_scenarios": {
+    "count": 637,
+    "median_ms": 1401.0,
+    "p95_ms": 3564.0,
+    "under_100ms": 0
+  },
+  "resampled": {
+    "count": 637,
+    "median_ms": 8.0,
+    "p95_ms": 14381.0,
+    "under_100ms": 374
+  },
+  "eligible_lifetimes": 344261,
+  "resampled_runs": {
+    "27001": {
+      "account_takeover": {
+        "hits": 5,
+        "total": 20
+      },
+      "replacement_device": {
+        "hits": 6,
+        "total": 20
+      },
+      "api_abuse": {
+        "hits": 14,
+        "total": 20
+      },
+      "service_recovery": {
+        "hits": 7,
+        "total": 20
+      },
+      "automated_trading": {
+        "hits": 14,
+        "total": 20
+      },
+      "authorized_algo": {
+        "hits": 17,
+        "total": 20
+      }
+    },
+    "27002": {
+      "account_takeover": {
+        "hits": 4,
+        "total": 20
+      },
+      "replacement_device": {
+        "hits": 3,
+        "total": 20
+      },
+      "api_abuse": {
+        "hits": 15,
+        "total": 20
+      },
+      "service_recovery": {
+        "hits": 8,
+        "total": 20
+      },
+      "automated_trading": {
+        "hits": 9,
+        "total": 20
+      },
+      "authorized_algo": {
+        "hits": 16,
+        "total": 20
+      }
+    },
+    "27003": {
+      "account_takeover": {
+        "hits": 5,
+        "total": 20
+      },
+      "replacement_device": {
+        "hits": 8,
+        "total": 20
+      },
+      "api_abuse": {
+        "hits": 14,
+        "total": 20
+      },
+      "service_recovery": {
+        "hits": 10,
+        "total": 20
+      },
+      "automated_trading": {
+        "hits": 13,
+        "total": 20
+      },
+      "authorized_algo": {
+        "hits": 14,
+        "total": 20
+      }
+    }
+  }
+}

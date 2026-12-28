@@ -12,7 +12,7 @@ from .source import Record, Session
 class BrokerSession(Session):
     """Reuse the market, order lifecycle and event clock from the original simulation."""
 
-    def __init__(self, profile, market, book, config):
+    def __init__(self, profile, market, book, config, *, lifetime_sample=()):
         # A change in budget and schedule can persist across several sessions.
         drift = Random(f"habits/{profile.account_id}/{market.day:%Y-%m}")
         profile = replace(profile, budget_paise=profile.budget_paise * drift.choice((80, 100, 125)) // 100,
@@ -23,6 +23,7 @@ class BrokerSession(Session):
             self.device = f"{profile.account_id}-upgrade"
         self.path = "api" if profile.channel != "manual" else self.rng.choice(("app", "web"))
         self.strategy = None
+        self.lifetime_sample = lifetime_sample
         self.client = f"app-{profile.account_id}"
         self.device_notice = self.rng.choices((True, False, None), weights=(4, 76, 20))[0]
 
@@ -94,7 +95,7 @@ class BrokerSession(Session):
         self.strategy = rng.choice(("strategy-1", "strategy-2", None))
         regular = rng.random() < (0.65 if scenario.incident else 0.45)
         delay = rng.randint(200, 2200)
-        for _ in range(rng.randint(2, 9)):
+        for index in range(rng.randint(2, 9)):
             self.advance(rng.randint(500, 6200))
             symbol = rng.choice(self.profile.symbols)
             price = self.market.quote(symbol, self.at)
@@ -105,9 +106,17 @@ class BrokerSession(Session):
                 capacity = self.book.holdings[symbol]
                 side = "sell"
             order = self.submit(symbol, side, min(capacity, rng.randint(1, 8)))
-            self.advance(rng.randint(20, 100))
+            acknowledgement = rng.randint(20, 100)
+            wait = delay + rng.randint(-30, 30) if regular else rng.randint(100, 3900)
+            if self.lifetime_sample:
+                # Separate random stream preserves strategy, orders and spacing draws.
+                clock = Random(f"lifetime/{self.key}/{index}")
+                lifetime = clock.choice(self.lifetime_sample)
+                acknowledgement = min(acknowledgement, lifetime // 2)
+                wait = lifetime - acknowledgement
+            self.advance(acknowledgement)
             self.update(order, "accept")
-            self.advance(delay + rng.randint(-30, 30) if regular else rng.randint(100, 3900))
+            self.advance(wait)
             self.update(order, "cancel")
         self.strategy = None
         self.scenario = None

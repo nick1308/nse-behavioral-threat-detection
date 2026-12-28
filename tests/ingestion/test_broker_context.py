@@ -95,6 +95,34 @@ def test_missing_devices_and_rounded_clock():
     assert all(e.device_id is None and "." not in e.timestamp for e in source.observations())
 
 
+def test_empirical_lifetimes_affect_both_automation_arms_and_reconcile():
+    config = replace(PRESETS["broker"], accounts=24, incidents=12, controls=12)
+    original = BrokerageEventSource(config)
+    sampled = BrokerageEventSource(config, lifetime_sample=(12,))
+    assert sampled.plan == original.plan
+    assert audit(sampled)["event_types"] == audit(original)["event_types"]
+    report = describe(sampled)
+    for name in PAIRS[2]:
+        assert report["median_cancel_ms"][name] == 12
+    assert report == describe(BrokerageEventSource(config, lifetime_sample=(12,)))
+    for invalid in ((0,), (60001,), (0.1,), (True,)):
+        with pytest.raises(ValueError, match="millisecond"):
+            BrokerageEventSource(config, lifetime_sample=invalid)
+    with pytest.raises(ValueError, match="millisecond"):
+        BrokerageEventSource(replace(config, second_precision=True), lifetime_sample=(12,))
+
+
+def test_removing_simulated_checks_preserves_observed_stream(monkeypatch):
+    import threat_detection.ingestion.simulation.benchmark as benchmark
+
+    config = replace(PRESETS["broker"], accounts=24, incidents=12, controls=12)
+    source = BrokerageEventSource(config)
+    before = describe(source)
+    monkeypatch.setattr(benchmark, "simulated_check", lambda _: None)
+    assert audit(source)["checks"] == 0
+    assert before == describe(source)
+
+
 def test_audit_rejects_unlinked_retry():
     source = BrokerageEventSource(replace(PRESETS["broker"], accounts=12, incidents=6, controls=6))
     original = source.records

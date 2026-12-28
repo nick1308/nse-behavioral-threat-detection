@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 from dataclasses import asdict
 from datetime import date
+from hashlib import sha256
 import json
 from pathlib import Path
 from typing import TextIO
@@ -180,6 +181,8 @@ def export(source: BrokerageEventSource, destination: Path) -> dict:
     config["volatile_days"] = sorted(config["volatile_days"])
     manifest = {"format_version": 2 if source.config.broker_context else 1,
                 "config": config, "summary": report}
+    if source.lifetime_sample:
+        manifest["lifetime_sample_sha256"] = sha256(json.dumps(source.lifetime_sample).encode()).hexdigest()
     (destination / "manifest.json").write_text(
         json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8"
     )

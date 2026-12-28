@@ -1,5 +1,9 @@
 # Brokerage simulation • Phase 3
 
+Use the [broker activity preset](BROKER_STUDY.md) for new development.
+The older presets below preserve historical measurements. The broker
+preset adds optional observations and a separate timed evidence stream.
+
 The original SyntheticEventSource remains the fixed control for existing results.
 The simulation package under ingestion is an offline benchmark. No customer
 data, trading account or market subscription is needed.

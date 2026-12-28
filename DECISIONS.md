@@ -3,6 +3,14 @@
 Real-Time Behavioral Threat Detection for Trading Systems — IDP, Aug–Feb/Mar
 Team: Ankit V, Tusya S, Vishal Basker · Guide: Dr. Karmel A
 
+## Phase 9 · Correct the Phase 2 and 3 assumptions
+
+The [broker study](docs/BROKER_STUDY.md) uses a separate simulator preset
+to preserve earlier comparisons. Both outcomes can involve MFA, service
+errors and prior algorithm use. The scorer sees only observations available
+at event time. Simulated replies depend on the labels and cannot validate
+the same cases. Use fresh inputs for any future detector acceptance test.
+
 ## Phase 9 · Retain session evidence for investigation
 
 Several ordinary orders can collectively be unusual. We evaluated their

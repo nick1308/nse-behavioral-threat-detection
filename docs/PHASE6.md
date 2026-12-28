@@ -97,7 +97,7 @@ $env:BROWSER_CHANNEL = "msedge"
   calibration, retries, rollback, restart, concurrency, case transitions,
   snapshot counts, day boundaries, filtering and demo replacement.
 - The browser tests exercise access prompts, navigation, chart controls,
-  all four replays, search, pagination, CSV, mobile widths, scoring details,
+  all five replays, search, pagination, CSV, mobile widths, scoring details,
   notes, history, stale saves, missing data, rejected labels, duplicate
   submissions, automatic refresh and request failure recovery. GitHub
   Actions runs Python tests, both JavaScript syntax checks and demo checks.

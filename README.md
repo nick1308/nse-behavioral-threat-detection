@@ -23,6 +23,12 @@ the timeline and scoring details, then record a decision. Read the
 
 ## Detection evidence
 
+Select **Run simulation → Broker activity · 500 accounts** for the
+[revised simulation and panel walkthrough](docs/BROKER_STUDY.md).
+This preset includes device notices, API retries and declared strategies.
+The [research review](docs/BROKER_RESEARCH.md) connects each design choice
+to a paper, broker workflow or open-source implementation.
+
 Try **Run simulation → Session comparison · 2 accounts** to see the
 [Phase 9 session study and panel demo](docs/SESSION_STUDY.md). Both accounts
 submit three ₹1,200 orders. Only one has the additional login evidence.

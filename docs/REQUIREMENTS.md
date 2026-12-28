@@ -23,6 +23,29 @@ engineering choice with its own stated rationale — nothing is asserted without
 | FR-7 | The system shall detect three concrete attack patterns: account takeover, API abuse, and automated trading (signal definitions in `DECISIONS.md` §8). |
 | FR-8 | The system shall be evaluated against a synthetic, ground-truth-labeled dataset (`is_attack`, `attack_type` fields, never exposed to the detection pipeline itself). |
 
+### Phase 2 revision · Observations and evidence
+
+The original FR-1 to FR-8 remain the project commitments. The v2 path
+uses the behavioural and model policies documented in [Phase 5](PHASE5.md).
+The [broker research](BROKER_RESEARCH.md) motivates additional criteria.
+
+- **FR-9** · Support incomplete account context. A notification or MFA
+  success cannot independently authorize an order.
+- **FR-10** · Record retry links, endpoint outcomes, declared strategy and
+  order linkage when available. Keep API use and strategy permission distinct.
+- **FR-11** · Generate legitimate counterparts in all three families. Verify
+  overlap in login method, service errors and historical customer profile.
+  Reconcile balances and use event time for all evidence.
+- **FR-12** · Record independent checks separately, including availability
+  times, missing responses and mistakes. Evaluate the frozen scorer before
+  experimenting with any use of those checks.
+
+Report incident recall, flagged legitimate scenarios, ordinary event false
+positive rate and daily review counts with their own denominators. Evaluate
+the working targets alongside correctly attributed hits for each family.
+The 5-second processing goal and time spent waiting for evidence are
+different measurements.
+
 ## 2. Non-Functional Requirements — with justification
 
 ### NFR-1: Recall (detection rate) ≥ 80% on our labeled synthetic dataset

@@ -2,7 +2,7 @@
 
 **Read this first.** This file orients team members and AI coding tools on the project,
 its decisions, verified implementation status, and current gaps. Status last checked
-on 2026-12-27. Verify the checkout before repeating test or performance claims.
+on 2026-12-28. Verify the checkout before repeating test or performance claims.
 
 If you're pasting this into your own Claude/ChatGPT session to get help, paste this
 whole file first and say "this is context for a project I'm contributing to."
@@ -24,6 +24,11 @@ file is not present in this checkout; related references and rationale are recor
 completed survey.
 
 ## Why the key decisions were made — read `DECISIONS.md` for full detail, summary here
+
+- **Phases 2 and 3 revised** · Use the [broker activity walkthrough](docs/BROKER_STUDY.md)
+  and [source review](docs/BROKER_RESEARCH.md). The added observations
+  are descriptive. The synthetic checks file must stay outside training
+  and validation. The scoring revision and independent study remain open.
 
 - **Phase 9 session study** keeps review-5.1 active. The
   [May comparison](docs/SESSION_STUDY.md) found extra alerts on legitimate

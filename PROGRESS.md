@@ -1,19 +1,26 @@
 # Project status and finish plan
 
-Status checked on 2026-12-27. This is the living product-status page. Files in
+Status checked on 2026-12-28. This is the living product-status page. Files in
 `Claude outputs/` are historical Review II snapshots, not current product evidence.
 
 ## Progress at a glance
 
-**Phase 9 · session study complete, blind study pending** `████████░░░░` 8 of 12 phases complete.
+**Phase 9 · Phases 2 and 3 revised, scoring revision open** `████████░░░░` 8 of 12 phases delivered.
 This counts phases. It does not estimate production readiness or remaining hours.
+
+The [broker simulation](docs/BROKER_STUDY.md) removes three artificial
+shortcuts. The existing engine found 98/180 scripted incidents and flagged
+89/180 difficult controls. In a separate timing experiment using sampled
+Nasdaq order lifetimes, automation hits fell from 41 to 36 of 60. Next,
+revise the detector and compare at a fixed review workload. Independent
+validation remains open.
 
 The [May session study and panel demo](docs/SESSION_STUDY.md) compared
 360 matched pairs. The active policy flagged 67 scripted takeovers and
 63 legitimate sessions. Adding sequence evidence would flag 118 and 86.
 The increase in legitimate flags failed the acceptance test. The evidence
 is visible in the event log and has no effect on active scores or cases.
-The next milestone is the [independently authored challenge](CONTRIBUTING.md).
+The [independently authored challenge](CONTRIBUTING.md) remains available for a future frozen detector.
 
 The [deployment guide](docs/PHASE8.md) covers the protected package and recovery checks. [Phase 9](docs/PHASE9.md) covers external market data, 80/96 scripted incident hits, 46/96 legitimate lookalikes flagged, delayed feeds and backup recovery. The independent teammate fixtures are still pending.
 
@@ -36,7 +43,7 @@ older regression tests and the combined stress case separately.
 |---|---|---|
 | Data | 500 demo accounts across 60 market days, 66,360 events and 20 labelled cases | Independent broker evidence and additional variations |
 | Detection | Versioned risk policy, stress hits improved from 7/10 to 10/10 with one more legitimate lookalike flagged | Validate against independent activity and authoritative permissions |
-| Analyst dashboard | v2 overview, four simulations, submitted data, session evidence, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
+| Analyst dashboard | v2 overview, five simulations, submitted data, broker and session observations, investigation actions, history, export and filters | Independent analyst feedback and accessibility review |
 | Operation | Durable v2 features, retry handling, restart recovery, optional protected mapping | Cross-window late data handling, provider integration, individual access controls and off-host recovery |
 
 ## Current backend
@@ -44,8 +51,8 @@ older regression tests and the combined stress case separately.
 - `/v2` exposes account priority, score explanations, event timelines and
   cases with revision-checked status changes and notes. File-backed submitted
   history survives restart. Rerunning the demo replaces only its temporary data.
-- The local suite passed **251 tests** with one Starlette dependency warning.
-  [GitHub Actions](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52152104620)
+- The local suite passed **269 tests** with one Starlette dependency warning.
+  [GitHub Actions for the broker preset](https://github.com/nick1308/nse-behavioral-threat-detection/actions/runs/52238355240)
   passed pytest, the simulator audit and the Phase 5 demo on Python 3.11 and 3.13.
 - Chrome and Edge passed the new walkthrough. The separate 66,360-event
   Chrome recovery run matched all stored decisions. The warmed session

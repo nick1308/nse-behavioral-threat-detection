@@ -1,6 +1,7 @@
 """Deterministic brokerage activity. Observation, ledger and truth are separate."""
 
 from dataclasses import dataclass
+from functools import partial
 from datetime import datetime, timedelta
 from random import Random
 from typing import Any, Iterator
@@ -208,7 +209,12 @@ class Session:
 class BrokerageEventSource(EventSource):
     """Replay from fresh state on every call. Buffer at most one trading day."""
 
-    def __init__(self, config: SimulationConfig = SimulationConfig()):
+    def __init__(self, config: SimulationConfig = SimulationConfig(), *,
+                 lifetime_sample: tuple[int, ...] = ()):
+        if lifetime_sample and (not config.broker_context or config.second_precision or
+                                any(type(t) is not int or not 1 <= t <= 60000 for t in lifetime_sample)):
+            raise ValueError("Broker timing samples require millisecond events and durations of 1–60000 ms")
+        self.lifetime_sample = lifetime_sample
         self.config = config
         self.profiles = tuple(population(config))
         self.days = trading_days(config.start, config.end)
@@ -219,7 +225,7 @@ class BrokerageEventSource(EventSource):
         if self.config.broker_context:
             from .broker import BrokerSession
 
-            session_type = BrokerSession
+            session_type = partial(BrokerSession, lifetime_sample=self.lifetime_sample)
         books = {p.account_id: Portfolio(opening_cash(p)) for p in self.profiles}
         for market in market_days(self.days, self.config.seed, self.config.volatile_days):
             batch = []

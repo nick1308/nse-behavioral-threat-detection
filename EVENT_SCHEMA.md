@@ -12,6 +12,35 @@ with price, quantity and value must be consistent. The service uses
 the order event ID to link cancellations in the same session. Operator
 confirmations are separate server configuration.
 
+## Broker observations and independent evidence
+
+The broker simulation adds an optional, strict `broker` object. Prior events
+can omit it. The event digest still excludes absent fields. Field mappings can
+forward an already structured object. A custom adapter is needed to assemble
+one from multiple upstream systems.
+
+| Field | Meaning | Constraint |
+|---|---|---|
+| `access_path` | Observed entry point | Required inside broker, one of app, web or api |
+| `device_notice_sent` | Whether a device notice was sent | Boolean on LOGIN. Missing means unknown. Delivery and customer response are separate. |
+| `retry_of` | Earlier request ID | A distinct ID on an API_REQUEST with a client and API access path. The simulator audit additionally checks prior error, account, session, client, verb and endpoint. |
+| `strategy_ref` | Declared strategy pseudonym | API ORDER or CANCEL_ORDER with client ID. The simulator checks order linkage and matching declaration. |
+
+The v2 service displays these as `broker_observation` with login method or
+HTTP status where relevant. Use opaque event and strategy identifiers.
+Source claims carry no authority to exempt an order. A public submission
+can assert a retry link, so the score gives it no special treatment.
+
+The optional offline `checks.jsonl` stream has a different schema.
+Each record binds account, session, event, subject (device, api_client or
+strategy), subject ID and outcome (confirmed, disputed or inconclusive).
+`observed_at` follows or equals the triggering event time. The earliest
+use time is `available_at`. `IndependentCheck.applies_to` checks that
+ordering and binding for an as-of query. Outcomes are sampled with
+scenario-dependent error rates and may be missing. They are solely for
+testing the mechanics of evidence delivery. Keep them outside model fitting,
+scoring and model acceptance. Operator confirmations remain separate.
+
 ## Optional session evidence in v2 responses
 
 An eligible order can return `session_evidence` as an output field.
